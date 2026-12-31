@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="roseFav" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7908C"/>
+      <stop offset="100%" stop-color="#D97A76"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#roseFav)"/>
+  <g stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="216" y1="100" x2="296" y2="100"/>
+    <rect x="144" y="130" width="224" height="236" rx="52"/>
+    <rect x="180" y="170" width="152" height="92" rx="22"/>
+    <line x1="146" y1="296" x2="366" y2="296" stroke-width="15" stroke-opacity="0.45"/>
+    <circle cx="196" cy="328" r="14" fill="#FFFFFF" stroke="none"/>
+    <circle cx="316" cy="328" r="14" fill="#FFFFFF" stroke="none"/>
+    <line x1="196" y1="368" x2="162" y2="424"/>
+    <line x1="316" y1="368" x2="350" y2="424"/>
+    <line x1="176" y1="402" x2="336" y2="402" stroke-width="17"/>
+  </g>
+</svg>

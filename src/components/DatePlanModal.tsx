@@ -5,7 +5,6 @@ import {
   Clock,
   Copy,
   ExternalLink,
-  Heart,
   NotebookPen,
   Trash2,
   Wallet,
@@ -107,9 +106,11 @@ export function DatePlanModal({
         {/* Header */}
         <div className="px-5 py-4 bg-white border-b border-[#EFE7DD] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-full bg-[#FFF0ED] text-[#D97A76] flex items-center justify-center shrink-0">
-              <Heart className="w-4 h-4 fill-[#D97A76]" />
-            </span>
+            <img
+              src="/logo.png"
+              alt="MRT Cozy Date Logo"
+              className="w-9 h-9 rounded-xl shadow-xs shrink-0 object-cover"
+            />
             <div className="min-w-0">
               <h2 id="date-plan-modal-title" className="text-base sm:text-lg font-bold text-[#3A2E2B] truncate">
                 สมุดแพลนเดทที่อยากชวนแฟนไป
@@ -134,9 +135,11 @@ export function DatePlanModal({
         <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
           {validPairs.length === 0 ? (
             <div className="py-12 text-center">
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#FFF0ED] text-[#D97A76] flex items-center justify-center mb-3">
-                <Heart className="w-5 h-5" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="MRT Cozy Date Logo"
+                className="w-14 h-14 mx-auto rounded-2xl shadow-xs mb-3 object-cover"
+              />
               <p className="text-sm font-semibold text-[#3A2E2B]">ยังไม่ได้กดหัวใจร้านไหนเลย</p>
               <p className="text-xs text-[#786964] mt-1 max-w-xs mx-auto leading-relaxed">
                 กดปุ่มหัวใจมุมขวาบนของการ์ดร้านที่อยากไป แล้วกลับมาจัดตารางเดท เช้า-บ่าย-เย็น พร้อมคัดลอกส่งให้แฟนได้เลย

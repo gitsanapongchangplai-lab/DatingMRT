@@ -26,6 +26,7 @@ import { InteractiveMap } from './components/InteractiveMap';
 import { PlaceCard } from './components/PlaceCard';
 import { PlaceDetailModal } from './components/PlaceDetailModal';
 import { DatePlanModal } from './components/DatePlanModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { Toast } from './components/Toast';
 
 export default function App() {
@@ -471,9 +472,11 @@ export default function App() {
         <section aria-label={`รายการสถานที่รอบ ${currentStation.shortTitle}`}>
           {filteredPlaces.length === 0 ? (
             <div className="py-16 px-4 text-center bg-white rounded-[24px] border border-[#EFE7DD]">
-              <div className="w-12 h-12 mx-auto rounded-full bg-[#FFF0ED] text-[#D97A76] flex items-center justify-center mb-3">
-                <Coffee className="w-6 h-6" />
-              </div>
+              <img
+                src="/logo.png"
+                alt="MRT Cozy Date Logo"
+                className="w-14 h-14 mx-auto rounded-2xl shadow-xs mb-3 object-cover"
+              />
               <h3 className="text-base font-semibold text-[#3A2E2B]">
                 ยังหาไม่เจอในตัวกรองนี้เลย
               </h3>
@@ -509,19 +512,27 @@ export default function App() {
 
       {/* Cozy Minimal Footer */}
       <footer className="border-t border-[#EFE7DD] bg-white/75 py-6 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#786964]">
-          <p>
-            MRT Cozy Date Guide · สมุดรีวิวเดทอบอุ่นรอบรถไฟฟ้า MRT สายสีน้ำเงิน
-          </p>
-          <a
-            href={currentStation.origin.mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[#D97A76] hover:underline font-semibold"
-          >
-            <TrainFront className="w-3.5 h-3.5" />
-            <span>เปิดพิกัด {currentStation.shortTitle} บน Google Maps</span>
-          </a>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#786964]">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo.png"
+              alt="MRT Cozy Date Logo"
+              className="w-7 h-7 rounded-lg shadow-xs shrink-0 object-cover"
+            />
+            <p>MRT Cozy Date Guide · สมุดรีวิวเดทอบอุ่นรอบรถไฟฟ้า MRT สายสีน้ำเงิน</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <PWAInstallButton />
+            <a
+              href={currentStation.origin.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[#D97A76] hover:underline font-semibold"
+            >
+              <TrainFront className="w-3.5 h-3.5" />
+              <span>เปิดพิกัด {currentStation.shortTitle} บน Google Maps</span>
+            </a>
+          </div>
         </div>
       </footer>
 

@@ -1,4 +1,4 @@
-import { Coffee, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 interface HeaderProps {
   savedCount: number;
@@ -14,9 +14,11 @@ export function Header({ savedCount, onOpenPlanner }: HeaderProps) {
           href="#top"
           className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76] rounded-xl"
         >
-          <span className="w-9 h-9 rounded-full bg-[#FFF0ED] border border-[#F3D8D3] flex items-center justify-center text-[#D97A76] shrink-0">
-            <Coffee className="w-4 h-4" />
-          </span>
+          <img
+            src="/logo.png"
+            alt="MRT Cozy Date Logo"
+            className="w-9 h-9 rounded-xl shadow-xs shrink-0 object-cover"
+          />
           <span className="font-editorial italic text-lg sm:text-xl font-semibold tracking-tight text-[#3A2E2B]">
             MRT Cozy Date
           </span>
