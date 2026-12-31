@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRT Cozy Date Guide · คาเฟ่ & เดินเล่นปีใหม่รอบ MRT พระราม 9 & สีลม</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #FDFBF7;
+      --bg-surface: #FFFFFF;
+      --bg-blush: #FFF4F1;
+      --bg-cream: #F7F1E8;
+      --border-soft: #EFE7DD;
+      --ink-primary: #3A2E2B;
+      --ink-muted: #786964;
+      --accent-rose: #D97A76;
+      --accent-rose-dark: #C26460;
+      --accent-matcha: #5E8063;
+      --accent-matcha-bg: #EEF5EF;
+      --accent-honey: #C98B32;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    .font-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Subtle paper-like warmth */
+    .cozy-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 220ms ease;
+    }
+
+    .cozy-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px -12px rgba(92, 65, 54, 0.12);
+      border-color: #E4D5C6;
+    }
+
+    .cozy-card.is-selected {
+      border-color: var(--accent-rose);
+      box-shadow: 0 0 0 3px rgba(217, 122, 118, 0.16), 0 14px 30px -10px rgba(217, 122, 118, 0.18);
+    }
+
+    .filter-pill {
+      transition: all 180ms ease;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+    }
+
+    .filter-pill:hover {
+      border-color: #DFCBB9;
+      color: var(--ink-primary);
+    }
+
+    .filter-pill.is-active {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border-color: var(--ink-primary);
+      box-shadow: 0 6px 16px -6px rgba(58, 46, 43, 0.35);
+    }
+
+    /* Custom Leaflet styling */
+    .leaflet-container {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: #F4EFE6;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      padding: 0 !important;
+      box-shadow: 0 14px 30px -8px rgba(58, 46, 43, 0.2) !important;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+    }
+
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 240px !important;
+    }
+
+    .leaflet-popup-tip {
+      background: #FFFFFF !important;
+    }
+
+    /* Custom Map Markers */
+    .mrt-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: #2D4F7C;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 11px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 6px 16px rgba(45, 79, 124, 0.4);
+      position: relative;
+    }
+
+    .mrt-pin::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 9999px;
+      border: 2px solid rgba(45, 79, 124, 0.35);
+      animation: pulseRing 2.2s ease-out infinite;
+    }
+
+    .cafe-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 13px;
+      border: 2.5px solid var(--accent-rose);
+      box-shadow: 0 6px 14px rgba(58, 46, 43, 0.2);
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .cafe-pin.is-active {
+      background: var(--accent-rose);
+      color: #FFFFFF;
+      transform: scale(1.22);
+      border-color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(217, 122, 118, 0.48);
+    }
+
+    .stroll-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: #FFFDF7;
+      color: #B4781F;
+      font-weight: 700;
+      font-size: 12px;
+      border: 2.5px solid #D9A043;
+      box-shadow: 0 6px 14px rgba(180, 120, 31, 0.24);
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .stroll-pin.is-active {
+      background: #D9A043;
+      color: #FFFFFF;
+      transform: scale(1.22);
+      border-color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(217, 160, 67, 0.48);
+    }
+
+    .stroll-pin.is-fav::before,
+    .cafe-pin.is-fav::before {
+      content: '♥';
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      font-size: 11px;
+      color: var(--accent-rose);
+      background: #FFFFFF;
+      border-radius: 9999px;
+      width: 15px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Hide scrollbar on pill row */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mrt-pin::after { animation: none; }
+      .cozy-card, .filter-pill, .cafe-pin { transition: none; }
+    }
+
+    /* MRT Blue Line Station Hub */
+    .station-rail::-webkit-scrollbar {
+      height: 5px;
+    }
+    .station-rail::-webkit-scrollbar-track {
+      background: #F7F1E8;
+      border-radius: 999px;
+    }
+    .station-rail::-webkit-scrollbar-thumb {
+      background: #DFD2C3;
+      border-radius: 999px;
+    }
+    .station-chip-ready {
+      background: #FFF0ED;
+      border: 1.5px solid #E8AAA6;
+      color: #A64642;
+      transition: all 0.18s ease;
+    }
+    .station-chip-ready:hover {
+      background: #FFE5DF;
+      border-color: #D97A76;
+      transform: translateY(-1px);
+    }
+    .station-chip-ready.is-current {
+      background: #D97A76;
+      border-color: #C26460;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(217, 122, 118, 0.45);
+    }
+    .station-chip-soon {
+      background: #F4F6F9;
+      border: 1px solid #E2E8F0;
+      color: #8390A2;
+      transition: all 0.18s ease;
+    }
+    .station-chip-soon:hover {
+      background: #EAEFF5;
+      color: #5C6B7F;
+      border-color: #CBD5E1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Minimal Navigation -->
+  <header class="sticky top-0 z-30 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-[#EFE7DD]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-full bg-[#FFF0EC] border border-[#F3D8D3] flex items-center justify-center text-[#D97A76] shrink-0">
+          <i data-lucide="coffee" class="w-4 h-4"></i>
+        </span>
+        <div class="truncate">
+          <span class="font-editorial italic text-lg sm:text-xl font-semibold tracking-tight text-[#3A2E2B]">MRT Cozy Date</span>
+          <span id="header-station-subtitle" class="hidden sm:inline-block ml-2 text-xs text-[#786964] font-normal">เริ่มเดินจาก MRT พระราม 9 (BL20)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a href="#map-section" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#786964] hover:text-[#3A2E2B] hover:bg-[#F7F1E8] transition">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          แผนที่เดินเที่ยว
+        </a>
+        <a href="#cafe-list-section" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#786964] hover:text-[#3A2E2B] hover:bg-[#F7F1E8] transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          รายการร้านทั้งหมด
+        </a>
+        <button id="open-wishlist-btn" type="button" aria-label="เปิดรายการร้านที่อยากชวนแฟนไป"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-[#EFE7DD] hover:border-[#D97A76] text-xs sm:text-sm font-medium text-[#3A2E2B] shadow-sm transition cursor-pointer">
+          <i data-lucide="heart" class="w-4 h-4 text-[#D97A76] fill-[#D97A76]"></i>
+          <span>ลิสต์ที่อยากไป</span>
+          <span id="wishlist-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#FFF0EC] text-[#C26460] text-xs font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-7 pb-16">
+
+    <!-- MRT Blue Line Station Hub Selector (BL01 - BL38) -->
+    <section aria-label="เลือกสถานี MRT สายสีน้ำเงิน" class="mb-6 bg-white rounded-[24px] border border-[#EFE7DD] p-4 sm:p-5 shadow-[0_8px_24px_-16px_rgba(58,46,43,0.12)]">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-[#2D4F7C] text-white flex items-center justify-center text-xs font-bold shrink-0">BL</span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-[#3A2E2B]">MRT สายสีน้ำเงิน · เลือกสถานีออกเดท</h2>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF0ED] border border-[#F2CBC6] text-[#B85D59] text-[11px] font-semibold">
+                พร้อมเที่ยวแล้ว 2 / 38 สถานี
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-[#8C7D77] mt-0.5">สถานีสีชมพูอมส้มมีรีวิว รูปจริง และแผนที่พร้อมใช้งานแล้ว · สถานีสีเทาอ่อนกำลังทยอยอัปเดต</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="hidden sm:flex items-center gap-3 text-[11px] text-[#786964] mr-1">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D97A76]"></span>
+              มีข้อมูลแล้ว
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
+              เร็วๆ นี้
+            </span>
+          </div>
+          <button id="toggle-all-stations-btn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#FAF6F0] hover:bg-[#F3ECE2] border border-[#E9DFD3] text-[#3A2E2B] transition cursor-pointer">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#2D4F7C]"></i>
+            <span id="toggle-all-stations-text">ดูครบทั้ง 38 สถานี</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Featured Ready Stations Quick Switcher -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2" id="featured-stations-row"></div>
+
+      <!-- Full MRT Blue Line Rail / Expandable 38-Station Grid -->
+      <div class="mt-3 pt-3 border-t border-[#F4EDE4]">
+        <div id="mrt-station-list" class="station-rail flex items-center gap-2 overflow-x-auto pb-2"></div>
+      </div>
+    </section>
+
+    <!-- Cozy Editorial Hero -->
+    <section class="mb-7">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4F1] border border-[#F5DCD7] text-[#B85D59] text-xs font-medium mb-3">
+            <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+            <span>Cozy Review Notebook · คัดมาให้แฟนเลือกโดยเฉพาะ</span>
+          </div>
+          <h1 id="hero-title" class="text-2xl sm:text-4xl font-bold tracking-tight text-[#3A2E2B] leading-snug">
+            คาเฟ่ & เดินเล่นปีใหม่แถว <span class="text-[#D97A76]">MRT พระราม 9</span>
+          </h1>
+          <p id="hero-subtitle" class="mt-2.5 text-sm sm:text-base text-[#786964] leading-relaxed">
+            รวม 8 คาเฟ่น่านั่ง และ 6 พิกัดเดินเล่นรับบรรยากาศปีใหม่ 2027 รอบเซ็นทรัล พระราม 9, G Tower, ฟอร์จูนทาวน์ และต่อ MRT ไปจ๊อดแฟร์ รัชดา กดสลับโหมด ปักหมุดแผนที่ และกดหัวใจจัดแพลนเดทส่งให้แฟนได้เลย
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-[#786964]">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EFE7DD]">
+            <span class="w-2 h-2 rounded-full bg-[#2D4F7C]"></span>
+            <span id="legend-origin-text">เริ่มจาก MRT พระราม 9</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EFE7DD]">
+            <span class="w-2 h-2 rounded-full bg-[#D97A76]"></span>
+            <span id="legend-cafe-text">คาเฟ่ (1-8)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EFE7DD]">
+            <span class="w-2 h-2 rounded-full bg-[#D9A043]"></span>
+            <span id="legend-stroll-text">เดินเล่นปีใหม่ (★1-6)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher: New Year Stroll / Cafes / All -->
+      <div class="mt-5 inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border border-[#EFE7DD] shadow-xs" role="tablist" aria-label="เลือกหมวดสถานที่">
+        <button type="button" role="tab" data-mode="stroll"
+          class="mode-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>เดินเล่นต่อ · ปีใหม่ 2027</span>
+          <span id="mode-count-stroll" class="px-1.5 py-0.5 rounded-full text-[11px] bg-black/10">6</span>
+        </button>
+        <button type="button" role="tab" data-mode="cafe"
+          class="mode-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="coffee" class="w-4 h-4"></i>
+          <span>คาเฟ่น่านั่ง</span>
+          <span id="mode-count-cafe" class="px-1.5 py-0.5 rounded-full text-[11px] bg-black/10">8</span>
+        </button>
+        <button type="button" role="tab" data-mode="both"
+          class="mode-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>ดูรวมทั้งหมด</span>
+          <span id="mode-count-both" class="px-1.5 py-0.5 rounded-full text-[11px] bg-black/10">14</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Interactive Embedded Map Card -->
+    <section id="map-section" class="mb-8">
+      <div class="bg-white rounded-[26px] border border-[#EFE7DD] shadow-[0_10px_30px_-15px_rgba(58,46,43,0.1)] overflow-hidden">
+        <!-- Map Top Bar -->
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#F3ECE4] flex flex-wrap items-center justify-between gap-2 bg-[#FFFEFC]">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-[#3A2E2B] font-medium">
+            <i data-lucide="compass" class="w-4 h-4 text-[#D97A76]"></i>
+            <span id="map-status-label">แสดง 9 คาเฟ่รอบ MRT สีลม · กดที่หมุดหรือการ์ดร้านเพื่อดูเส้นทางเดิน</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggle-basemap-btn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#F7F1E8] hover:bg-[#EFE6DA] text-[#3A2E2B] transition cursor-pointer">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span id="basemap-btn-text">โหมดแผนที่มินิมอล</span>
+            </button>
+            <button id="reset-map-btn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#E7DDD1] hover:border-[#D97A76] text-[#3A2E2B] transition cursor-pointer">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-[#D97A76]"></i>
+              <span>รีเซ็ตมุมมอง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Map Container (Explicit Height for Leaflet) -->
+        <div class="relative">
+          <div id="silom-map" class="w-full h-[360px] sm:h-[420px] z-10"></div>
+
+          <!-- Selected Cafe Floating Mini-Bar on Map -->
+          <div id="map-selected-banner" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md z-[400] bg-white/95 backdrop-blur-md border border-[#EFE7DD] rounded-2xl p-3 shadow-lg">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p id="banner-cafe-name" class="text-sm font-semibold text-[#3A2E2B] truncate"></p>
+                <p id="banner-cafe-walk" class="text-xs text-[#786964] mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a id="banner-gmap-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#D97A76] hover:bg-[#C26460] text-white text-xs font-medium transition">
+                  <i data-lucide="navigation" class="w-3 h-3"></i>
+                  Google Maps
+                </a>
+                <button id="banner-close-btn" type="button" aria-label="ปิดแถบสรุปร้าน"
+                  class="p-1.5 rounded-xl text-[#786964] hover:bg-[#F7F1E8] cursor-pointer">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls: Filter Pills, Search & Sort -->
+    <section id="cafe-list-section" class="mb-6 space-y-3">
+      <div class="flex flex-col gap-3">
+        <!-- Category Pills (wrap cleanly on desktop, scroll on small mobile) -->
+        <div id="filter-pills-container" class="flex items-center sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible no-scrollbar pb-1 sm:pb-0">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Search + Sort -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#9A8A84] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="cafe-search-input" type="text" placeholder="ค้นหาชื่อร้าน, เมนู, แมวส้ม..."
+              aria-label="ค้นหาคาเฟ่หรือเมนู"
+              class="w-full sm:w-72 pl-9 pr-3.5 py-2 rounded-full bg-white border border-[#EFE7DD] text-xs sm:text-sm text-[#3A2E2B] placeholder-[#A4958F] focus:outline-none focus:border-[#D97A76] focus:ring-2 focus:ring-[#D97A76]/15 transition" />
+          </div>
+
+          <div class="relative">
+            <select id="cafe-sort-select" aria-label="เรียงลำดับร้าน"
+              class="w-full sm:w-auto appearance-none pl-3.5 pr-8 py-2 rounded-full bg-white border border-[#EFE7DD] text-xs sm:text-sm text-[#3A2E2B] font-medium focus:outline-none focus:border-[#D97A76] cursor-pointer">
+              <option value="walk">เรียงตาม: เดินใกล้ MRT สุด</option>
+              <option value="rating">เรียงตาม: คะแนนรีวิวสูงสุด</option>
+              <option value="price">เรียงตาม: ราคาเริ่มต้นเบาสุด</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-[#786964] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-[#786964] px-0.5">
+        <span id="results-count-text">กำลังแสดงทั้งหมด 9 ร้าน</span>
+        <button id="clear-filters-btn" type="button" class="hidden text-[#D97A76] hover:underline font-medium cursor-pointer">
+          ล้างตัวกรองทั้งหมด
+        </button>
+      </div>
+    </section>
+
+    <!-- Cafe Cards Grid -->
+    <section aria-label="รายการคาเฟ่แถว MRT สีลม">
+      <div id="cafe-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Friendly Empty State -->
+      <div id="empty-state" class="hidden py-16 text-center bg-white rounded-[24px] border border-[#EFE7DD]">
+        <div class="w-12 h-12 mx-auto rounded-full bg-[#FFF4F1] text-[#D97A76] flex items-center justify-center mb-3">
+          <i data-lucide="coffee" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-base font-semibold text-[#3A2E2B]">ยังหาไม่เจอในตัวกรองนี้เลย</h3>
+        <p class="text-sm text-[#786964] mt-1">ลองเปลี่ยนคำค้นหา หรือกดดูร้านทั้งหมดแถว MRT สีลมดูนะ</p>
+        <button id="empty-reset-btn" type="button"
+          class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#3A2E2B] text-white text-xs font-medium hover:bg-[#52423E] transition cursor-pointer">
+          ดูคาเฟ่ทั้งหมด 9 ร้าน
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Cozy Footer -->
+  <footer class="border-t border-[#EFE7DD] bg-white/70 py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#8C7D77]">
+      <p>Made with warmth for a Silom coffee date · ข้อมูลเวลาเปิดและรีวิวตรวจสอบจาก Google Maps</p>
+      <a href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f2940cb3013:0x8b66d8fea0193de6?entry=gemini&utm_source=gemini&utm_campaign=gem-default"
+         target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1 text-[#D97A76] hover:underline font-medium">
+        <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+        เปิดพิกัด MRT สีลม บน Google Maps
+      </a>
+    </div>
+  </footer>
+
+  <!-- Cafe Detail Modal (Progressive Disclosure) -->
+  <div id="detail-modal-backdrop" class="hidden fixed inset-0 z-50 bg-[#2A201D]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div id="detail-modal-panel" class="bg-[#FDFBF7] w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] border border-[#EFE7DD] shadow-2xl">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </div>
+
+  <!-- Wishlist / Date Plan Modal -->
+  <div id="wishlist-modal-backdrop" class="hidden fixed inset-0 z-50 bg-[#2A201D]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="wishlist-modal-title">
+    <div class="bg-[#FDFBF7] w-full sm:max-w-lg max-h-[85vh] flex flex-col rounded-t-[28px] sm:rounded-[28px] border border-[#EFE7DD] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-[#EFE7DD] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-full bg-[#FFF0EC] text-[#D97A76] flex items-center justify-center">
+            <i data-lucide="heart" class="w-4 h-4 fill-[#D97A76]"></i>
+          </span>
+          <div>
+            <h2 id="wishlist-modal-title" class="text-base font-bold text-[#3A2E2B]">ลิสต์ร้านที่อยากชวนแฟนไป</h2>
+            <p class="text-xs text-[#786964]">เลือกไว้หลายๆ ร้านแล้วค่อยเดินฮอปจาก MRT สีลม</p>
+          </div>
+        </div>
+        <button id="close-wishlist-modal-btn" type="button" aria-label="ปิดหน้าต่างลิสต์ร้าน"
+          class="p-2 rounded-full text-[#786964] hover:bg-[#F7F1E8] transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="wishlist-modal-body" class="p-5 overflow-y-auto flex-1 space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div id="wishlist-modal-footer" class="px-5 py-4 bg-white border-t border-[#EFE7DD] flex flex-wrap items-center justify-between gap-2">
+        <button id="clear-wishlist-btn" type="button" class="text-xs text-[#8C7D77] hover:text-[#C26460] font-medium cursor-pointer">
+          ล้างลิสต์ทั้งหมด
+        </button>
+        <button id="copy-plan-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#D97A76] hover:bg-[#C26460] text-white text-xs sm:text-sm font-medium shadow-sm transition cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>คัดลอกแพลนส่งให้แฟน</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] opacity-0 translate-y-3 transition-all duration-200">
+    <div class="px-4 py-2.5 rounded-full bg-[#3A2E2B] text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F3B0AC]"></i>
+      <span id="toast-message">คัดลอกเรียบร้อยแล้ว</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED DATA (Verified from Google Maps & Live Web Sources)
+    // =========================================================================
+
+    const ORIGIN_MRT = {
+      name: 'MRT สีลม (BL26)',
+      subtitle: 'จุดเริ่มต้น · ทางออก 2 เชื่อมสกายวอล์กศาลาแดง',
+      lat: 13.7292,
+      lng: 100.5375,
+      mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f2940cb3013:0x8b66d8fea0193de6?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+    };
+
+    const CAFE_FILTER_OPTIONS = [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'local', label: 'ร้าน Local / ลับในซอย' },
+      { id: 'mall', label: 'ในห้าง / คอมมูนิตี้มอลล์' },
+      { id: 'cozy-date', label: 'เดทชิลล์ / ถ่ายรูปสวย' },
+      { id: 'budget', label: 'ราคาน่ารัก (< 100฿)' },
+      { id: 'weekend', label: 'เปิดเสาร์-อาทิตย์' }
+    ];
+
+    const STROLL_FILTER_OPTIONS = [
+      { id: 'all', label: 'ทั้งหมด' },
+      { id: 'free', label: 'เข้าฟรี ไม่มีค่าใช้จ่าย' },
+      { id: 'lights', label: 'ไฟประดับปีใหม่ / วิวกลางคืน' },
+      { id: 'nature', label: 'สวนสีเขียว / รับลมเย็น' },
+      { id: 'hangout', label: 'เดินชิลล์ + ของกิน / โฟโต้บูธ' }
+    ];
+
+    function getBothFilterOptions() {
+      const station = getCurrentStationData();
+      const total = station.cafes.length + station.strolls.length;
+      return [
+        { id: 'all', label: `ทั้งหมด (${total} แห่ง)` },
+        { id: 'stroll-only', label: `✨ เดินเล่นปีใหม่ (${station.strolls.length})` },
+        { id: 'cafe-only', label: `☕ คาเฟ่น่านั่ง (${station.cafes.length})` },
+        { id: 'free', label: 'เข้าฟรี' },
+        { id: 'local', label: 'ร้าน Local' }
+      ];
+    }
+
+    const MRT_BLUE_LINE_STATIONS = [
+      { code: 'BL01', nameTh: 'ท่าพระ', nameEn: 'Tha Phra' },
+      { code: 'BL02', nameTh: 'จรัญฯ 13', nameEn: 'Charan 13' },
+      { code: 'BL03', nameTh: 'ไฟฉาย', nameEn: 'Fai Chai' },
+      { code: 'BL04', nameTh: 'บางขุนนนท์', nameEn: 'Bang Khun Non' },
+      { code: 'BL05', nameTh: 'บางยี่ขัน', nameEn: 'Bang Yi Khan' },
+      { code: 'BL06', nameTh: 'สิรินธร', nameEn: 'Sirindhorn' },
+      { code: 'BL07', nameTh: 'บางพลัด', nameEn: 'Bang Phlat' },
+      { code: 'BL08', nameTh: 'บางอ้อ', nameEn: 'Bang O' },
+      { code: 'BL09', nameTh: 'บางโพ', nameEn: 'Bang Pho' },
+      { code: 'BL10', nameTh: 'เตาปูน', nameEn: 'Tao Poon' },
+      { code: 'BL11', nameTh: 'บางซื่อ', nameEn: 'Bang Sue' },
+      { code: 'BL12', nameTh: 'กำแพงเพชร', nameEn: 'Kamphaeng Phet' },
+      { code: 'BL13', nameTh: 'สวนจตุจักร', nameEn: 'Chatuchak Park' },
+      { code: 'BL14', nameTh: 'พหลโยธิน', nameEn: 'Phahon Yothin' },
+      { code: 'BL15', nameTh: 'ลาดพร้าว', nameEn: 'Lat Phrao' },
+      { code: 'BL16', nameTh: 'รัชดาภิเษก', nameEn: 'Ratchadaphisek' },
+      { code: 'BL17', nameTh: 'สุทธิสาร', nameEn: 'Sutthisan' },
+      { code: 'BL18', nameTh: 'ห้วยขวาง', nameEn: 'Huai Khwang' },
+      { code: 'BL19', nameTh: 'ศูนย์วัฒนธรรมฯ', nameEn: 'Thailand Cultural Centre' },
+      { code: 'BL20', nameTh: 'พระราม 9', nameEn: 'Phra Ram 9' },
+      { code: 'BL21', nameTh: 'เพชรบุรี', nameEn: 'Phetchaburi' },
+      { code: 'BL22', nameTh: 'สุขุมวิท', nameEn: 'Sukhumvit' },
+      { code: 'BL23', nameTh: 'ศูนย์ฯ สิริกิติ์', nameEn: 'Queen Sirikit NCC' },
+      { code: 'BL24', nameTh: 'คลองเตย', nameEn: 'Khlong Toei' },
+      { code: 'BL25', nameTh: 'ลุมพินี', nameEn: 'Lumphini' },
+      { code: 'BL26', nameTh: 'สีลม', nameEn: 'Silom' },
+      { code: 'BL27', nameTh: 'สามย่าน', nameEn: 'Sam Yan' },
+      { code: 'BL28', nameTh: 'หัวลำโพง', nameEn: 'Hua Lamphong' },
+      { code: 'BL29', nameTh: 'วัดมังกร', nameEn: 'Wat Mangkon' },
+      { code: 'BL30', nameTh: 'สามยอด', nameEn: 'Sam Yot' },
+      { code: 'BL31', nameTh: 'สนามไชย', nameEn: 'Sanam Chai' },
+      { code: 'BL32', nameTh: 'อิสรภาพ', nameEn: 'Itsaraphap' },
+      { code: 'BL33', nameTh: 'บางไผ่', nameEn: 'Bang Phai' },
+      { code: 'BL34', nameTh: 'บางหว้า', nameEn: 'Bang Wa' },
+      { code: 'BL35', nameTh: 'เพชรเกษม 48', nameEn: 'Phetkasem 48' },
+      { code: 'BL36', nameTh: 'ภาษีเจริญ', nameEn: 'Phasi Charoen' },
+      { code: 'BL37', nameTh: 'บางแค', nameEn: 'Bang Khae' },
+      { code: 'BL38', nameTh: 'หลักสอง', nameEn: 'Lak Song' }
+    ];
+
+    const STROLL_LIST = [
+      {
+        id: 'park-silom-stroll',
+        kind: 'stroll',
+        pinNumber: '★1',
+        name: 'พาร์ค สีลม (Park Silom)',
+        thaiSubtitle: 'ลานหน้าตึก Park Silom · ถ.สีลม - คอนแวนต์',
+        badge: 'ปีใหม่ 2027 · ลานไฟ & ตลาดวินเทอร์',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.7273,
+        lng: 100.5344,
+        walkMins: 4,
+        walkMeters: 350,
+        walkNote: 'เดินจาก MRT สีลม บนสกายวอล์กศาลาแดงเชื่อมเข้าลานหน้าตึก Park Silom ได้เลย',
+        rating: 4.2,
+        reviewCount: '787',
+        hours: 'เปิดทุกวัน 09:00 - 21:00 น. (ลานไฟสวยช่วงค่ำ)',
+        priceRange: 'เข้าฟรี (อาหาร/ขนม 100 - 300฿)',
+        minPrice: 0,
+        address: '1 ถ.คอนแวนต์ แขวงสีลม เขตบางรัก กรุงเทพมหานคร',
+        phone: '02-481-7348',
+        photo: 'https://office.gdm-asia.com/bkk-office-navi/wp-content/uploads/2024/09/the-park-silom_14.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f4b5943d0d9:0x6d170013c38d30c3?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ลานโปร่งสไตล์โมเดิร์นใจกลางสีลม ช่วงส่งท้ายปีมีไฟประดับและบรรยากาศ Winter Market เดินรับลมเย็นสบาย',
+        fullReview: 'อาคารมิกซ์ยูสที่มีลานกิจกรรมและสวนสีเขียวด้านหน้าโล่งโปร่งสบาย ช่วงเทศกาลคริสต์มาสถึงปีใหม่ลานหน้าตึกจะคึกคักเป็นพิเศษด้วยไฟประดับ ต้นคริสต์มาส และโซนงานเทศกาลฤดูหนาว (Winter Market / คอนเสิร์ตชิลล์ๆ) แถมด้านในมีร้านอาหาร คาเฟ่ และพื้นที่นั่งพักแอร์เย็นครบ',
+        cozyTip: 'แนะนำแวะมาเดินเล่นลานหน้าตึกช่วง 17:30 น. เป็นต้นไป แดดร่มลมตกไฟเริ่มเปิด ถ่ายรูปสวย แล้วค่อยเดินทะลุไปซอยคอนแวนต์หรือแวะกินมื้อเย็นด้านในต่อได้เลย',
+        signatureMenus: [
+          { name: 'ค่าเข้าชมลานไฟ & เดินเล่น', price: 'ฟรี' },
+          { name: 'บูธของกิน / เครื่องดื่ม Winter Market', price: '80 - 250฿' },
+          { name: 'ร้านอาหารและคาเฟ่ในตึก Park Silom', price: '100 - 350฿' },
+          { name: 'ที่จอดรถ (ถ้าขับรถมา)', price: 'มีค่าจอด' }
+        ],
+        amenities: ['เข้าฟรี', 'เชื่อมสกายวอล์ก', 'ลานกิจกรรมหน้าตึก', 'ห้องน้ำสะอาด']
+      },
+      {
+        id: 'dusit-arun-park',
+        kind: 'stroll',
+        pinNumber: '★2',
+        name: 'สวนดุสิตอรุณ (Dusit Arun Sky Park)',
+        thaiSubtitle: 'ชั้น 4 - 7 ดุสิต เซ็นทรัล พาร์ค · ติด MRT สีลม',
+        badge: 'แลนด์มาร์กใหม่ 4.8★ · สวนลอยฟ้าใหญ่สุดในไทย',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'nature'],
+        lat: 13.7285,
+        lng: 100.5381,
+        walkMins: 2,
+        walkMeters: 160,
+        walkNote: 'ออก MRT สีลม ทางออก 2 เดินเข้าอาคาร Dusit Central Park แล้วขึ้นลิฟต์มาชั้น 5 - 6',
+        rating: 4.8,
+        reviewCount: '449',
+        hours: 'เปิดทุกวัน 06:00 - 22:00 น.',
+        priceRange: 'เข้าฟรี!',
+        minPrice: 0,
+        address: '946 ถ.พระรามที่ 4 (ชั้น 4-7 ดุสิต เซ็นทรัล พาร์ค) แขวงสีลม',
+        phone: 'ติดต่อผ่าน Dusit Central Park',
+        photo: 'https://dusitcentralpark.com/wp-content/uploads/2025/08/Copy-of-PR_Images-for-Roof_Park_Inspection-02.2-1024x576.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f0024018f59:0x82f64df6db9943d6?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'สวนลอยฟ้า 7 ไร่เปิดใหม่ล่าสุด วิวพาโนรามาสวนลุมพินีและไฟเมืองยามค่ำคืนสุดโรแมนติก ช่วงปีใหม่มีไฟประดับสวยมาก',
+        fullReview: 'แลนด์มาร์กสีเขียวเปิดใหม่ใจกลางสีลมที่รีวิวปี 2026 ชมกันล้นหลามว่าสวยเหมือนอยู่ต่างประเทศ ทางเดินไม้ไล่ระดับท่ามกลางต้นไม้ร่มรื่น มีมุมน้ำตก แอมฟิเธียเตอร์ และจุดชมวิวเส้นขอบฟ้ากรุงเทพฯ ช่วงส่งท้ายปียามค่ำคืนเปิดไฟประดับอบอุ่นโรแมนติกมาก',
+        cozyTip: 'ห้ามพลาดช่วง 17:30 - 19:00 น. จะได้เดินจับมือชมวิวทั้งตอนพระอาทิตย์ตกและตอนตึกสูงเปิดไฟระยิบระยับ เดินจาก MRT สีลมแค่ 2 นาทีและเข้าฟรีด้วย!',
+        signatureMenus: [
+          { name: 'ค่าเข้าชมสวนลอยฟ้า 7 ไร่', price: 'ฟรี' },
+          { name: 'ทางเดินไม้ชมวิวพาโนรามาสวนลุมฯ', price: 'ฟรี' },
+          { name: 'มุมน้ำตก & แอมฟิเธียเตอร์ฟังเพลง', price: 'ฟรี' },
+          { name: 'แวะกินขนม/ซอฟต์เสิร์ฟในห้างด้านล่าง', price: '90 - 200฿' }
+        ],
+        amenities: ['เข้าฟรี', 'วิวพาโนรามาสวยมาก', 'ติด MRT สีลม ทางออก 2', 'เปิดถึง 4 ทุ่ม']
+      },
+      {
+        id: 'lumphini-park',
+        kind: 'stroll',
+        pinNumber: '★3',
+        name: 'สวนลุมพินี (Lumphini Park)',
+        thaiSubtitle: 'ตรงข้าม MRT สีลม ทางออก 1 · สวนใหญ่ริมน้ำ',
+        badge: 'คลาสสิก · ชมพระอาทิตย์ตก & ปั่นเรือเป็ด',
+        badgeType: 'nature',
+        tags: ['free', 'nature'],
+        lat: 13.73048,
+        lng: 100.54165,
+        walkMins: 2,
+        walkMeters: 150,
+        walkNote: 'ออก MRT สีลม ทางออก 1 เดินถึงประตูสวนลุมพินีฝั่งพระบรมราชานุสาวรีย์ ร.6 ทันที',
+        rating: 4.5,
+        reviewCount: '41.9K',
+        hours: 'เปิดทุกวัน 04:30 - 22:00 น.',
+        priceRange: 'เข้าฟรี (มีเรือปั่นให้เช่าราคาย่อมเยา)',
+        minPrice: 0,
+        address: 'ถ.พระรามที่ 4 แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร',
+        phone: '02-252-7006',
+        photo: 'https://www.royalivory.com/img/articles/lumpini-park-bangkok.webp',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f26ed4bb01b:0xac01b20801f96936?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'เดินข้ามถนนจาก MRT สีลมก็ถึง สวนสีเขียวร่มรื่นริมทะเลสาบ เหมาะเดินคุยกันเบาๆ รับลมหนาวปลายปี',
+        fullReview: 'ปอดกลางกรุงที่บรรยากาศดีเสมอในช่วงปลายเดือนธันวาคม รีวิวล่าสุดชื่นชอบเส้นทางเดินรอบสวน 2.5 กม. วิวสระน้ำสะท้อนแสงอาทิตย์ตกและตึกสูงย่านสีลม มีโซนปิกนิก ลานกิจกรรม และเรือถีบให้เช่าปั่นเล่นชิลล์ๆ',
+        cozyTip: 'มาช่วง 16:30 - 18:00 น. แสงสีทองสะท้อนผิวน้ำสวยและอากาศเย็นสบายมาก แนะนำพกน้ำดื่มหรือซื้อกาแฟจากย่านสีลมมาเดินจิบ (งดแอลกอฮอล์และบุหรี่ในสวนนะ)',
+        signatureMenus: [
+          { name: 'ค่าเข้าสวนสาธารณะ', price: 'ฟรี' },
+          { name: 'เดินเล่น / นั่งชมวิวริมสระน้ำ', price: 'ฟรี' },
+          { name: 'กิจกรรมเช่าเรือเป็ด/เรือถีบในสระ', price: 'ราคาย่อมเยา' },
+          { name: 'จุดถ่ายรูปวิวตึกสีลมสะท้อนน้ำ', price: 'ฟรี' }
+        ],
+        amenities: ['เข้าฟรี', 'ติด MRT สีลม ทางออก 1', 'บรรยากาศร่มรื่น', 'เปิดถึง 4 ทุ่ม']
+      },
+      {
+        id: 'thecommons-saladaeng',
+        kind: 'stroll',
+        pinNumber: '★4',
+        name: 'เดอะคอมมอนส์ ศาลาแดง (theCOMMONS)',
+        thaiSubtitle: '126 ซ.ศาลาแดง 1 · แฮงเอาท์ & โฟโต้บูธ',
+        badge: 'แฮงเอาท์ยามค่ำ · 4.5★ เปิดถึงตี 1',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.7260,
+        lng: 100.5387,
+        walkMins: 5,
+        walkMeters: 420,
+        walkNote: 'เดินเข้าถนนศาลาแดง ตรงมาประมาณ 420 เมตร (ที่เดียวกับร้าน Roots)',
+        rating: 4.5,
+        reviewCount: '1.5K',
+        hours: 'เปิดทุกวัน 08:00 - 01:00 น.',
+        priceRange: 'เข้าฟรี (โฟโต้บูธ 140฿ · อาหาร 150 - 400฿)',
+        minPrice: 0,
+        address: '126 ซ.ศาลาแดง 1 แขวงสีลม เขตบางรัก กรุงเทพมหานคร',
+        phone: '084-091-5421',
+        photo: 'https://media.timeout.com/images/105617926/750/422/image.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29fa9d4ae06db:0x1e7a574a6c661fc3?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คอมมูนิตี้สเปซดีไซน์จั่วสีแดงที่ตอนกลางคืนสวยอบอุ่นมาก มีไฟประดับ ดนตรีสด ตู้โฟโต้บูธ และของกินเด็ดๆ เพียบ',
+        fullReview: 'รีวิวล่าสุดยกให้เป็นจุดแฮงเอาท์ยามเย็นที่ดีที่สุดแห่งหนึ่งในสีลม มีที่นั่งทั้งโซนแอร์และลานเอาท์ดอร์ใต้ต้นไม้ใหญ่ ตอนค่ำเปิดไฟส้มอบอุ่น รวมร้านอร่อยดังๆ อย่าง Soho Pizza, FowlMouth, บาร์ไวน์, ไฮบอล และคราฟต์เบียร์ พร้อมตู้ถ่ายรูป Photobooth ภาพคมชัด',
+        cozyTip: 'ชวนแฟนไปถ่ายตู้โฟโต้บูธ (140฿) เก็บไว้เป็นที่ระลึกส่งท้ายปี 2026 แล้วสั่งพิซซ่าหรือของหวานมานั่งแชร์กันตรงลานด้านนอกตอนค่ำ ฟีลดีและอยู่ยาวได้ถึงตีหนึ่งเลย',
+        signatureMenus: [
+          { name: 'ค่าเข้า & พื้นที่นั่งเล่น/ปลั๊กไฟ', price: 'ฟรี' },
+          { name: 'ตู้ถ่ายรูป Photobooth เก็บความทรงจำ', price: 'เริ่ม 140฿' },
+          { name: 'อาหารจานหลัก (Soho Pizza / FowlMouth)', price: '180 - 380฿' },
+          { name: 'ไวน์ / คราฟต์เบียร์ / ไฮบอลบาร์', price: '180 - 350฿' }
+        ],
+        amenities: ['เข้าฟรี', 'เปิดถึงตี 1', 'ตู้ Photobooth', 'Pet-Friendly & ดนตรีสด']
+      },
+      {
+        id: 'one-bangkok-festive',
+        kind: 'stroll',
+        pinNumber: '★5',
+        name: 'วันแบงค็อก (One Bangkok · Countdown 2027)',
+        thaiSubtitle: 'ถ.วิทยุ - พระราม 4 · นั่ง MRT 1 สถานี (ลุมพินี)',
+        badge: 'งานไฟปีใหม่ 2027 · ขบวนพาเหรด & เคานต์ดาวน์',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.72689,
+        lng: 100.54818,
+        walkMins: 12,
+        walkMeters: 1100,
+        walkNote: 'นั่ง MRT จากสีลมไปลงสถานีลุมพินีแค่ 1 สถานี (ทางออก 1 เชื่อมเข้าโครงการ) หรือเดินเลียบสวนลุมฯ ~12 นาที',
+        rating: 4.4,
+        reviewCount: '6.4K',
+        hours: 'ทุกวัน 10:00 - 22:00 น. (คืน 31 ธ.ค. มีงาน Countdown 2027)',
+        priceRange: 'เข้าฟรี! (ตลาด/ร้านอาหารตามสั่ง)',
+        minPrice: 0,
+        address: 'One Bangkok ถ.วิทยุ แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร',
+        phone: '02-483-5555',
+        photo: 'https://www.onebangkok.com/content/dam/onebangkok_v2/images/News/christmas-2025/Banner.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f2476aee2a3:0x6e91389d33667ab8?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'แลนด์มาร์กไฟปีใหม่สุดอลังการใกล้สีลม จัดงาน Onederous Christmas (ถึง 4 ม.ค. 2027) มีเส้นทางไฟ 8 จุด ตลาด และ Countdown 2027',
+        fullReview: 'อัปเดตล่าสุดธันวาคม 2026: One Bangkok จัดเต็มเทศกาลส่งท้ายปีด้วยเส้นทางชมไฟ 8 จุด ต้นคริสต์มาสยักษ์คู่ลานน้ำพุ ตลาด The Storeys Square (ถึง 3 ม.ค. 2027) ขบวนพาเหรดเทศกาล (รอบ 31 ธ.ค. และ 1 ม.ค. เวลา 11:40 / 13:00 / 17:00 / 18:40 น.) และคอนเสิร์ต ONE BANGKOK COUNTDOWN CELEBRATION 2027 คืนส่งท้ายปี',
+        cozyTip: 'แนะนำนั่ง MRT จากสีลมไปลงลุมพินีแค่ 1 สถานีจะได้ไม่เมื่อย เริ่มเดินเส้นทางไฟตอน 17:45 น. ช่วงฟ้าสีน้ำเงิน (Blue Hour) จะถ่ายรูปคู่กับต้นคริสต์มาสและน้ำพุได้สวยที่สุด!',
+        signatureMenus: [
+          { name: 'เข้าชมเส้นทางไฟ 8 จุด & ต้นคริสต์มาสยักษ์', price: 'ฟรี' },
+          { name: 'ชมขบวนพาเหรด Onederous Troupe (31 ธ.ค. / 1 ม.ค.)', price: 'ฟรี' },
+          { name: 'งาน ONE BANGKOK COUNTDOWN 2027', price: 'ฟรี' },
+          { name: 'ตลาด The Storeys Square & ของกินเทศกาล', price: '100 - 350฿' }
+        ],
+        amenities: ['เข้าฟรี', 'ไฟปีใหม่ 8 จุด', 'งาน Countdown 2027', 'ติด MRT ลุมพินี (1 สถานี)']
+      },
+      {
+        id: 'central-park-bangkok',
+        kind: 'stroll',
+        pinNumber: '★6',
+        name: 'ดุสิต เซ็นทรัล พาร์ค (Central Park Bangkok)',
+        thaiSubtitle: 'หัวมุมถนนสีลม - พระราม 4 · ทางเชื่อม MRT สีลม ทางออก 2',
+        badge: 'แลนด์มาร์กใหม่ · 4.6★ (2.7K รีวิว)',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.7282,
+        lng: 100.5384,
+        walkMins: 2,
+        walkMeters: 160,
+        walkNote: 'เดินจาก MRT สีลม ทางออก 2 เข้าสู่ศูนย์การค้าดุสิต เซ็นทรัล พาร์ค ได้โดยตรง',
+        rating: 4.6,
+        reviewCount: '2,700+',
+        hours: 'เปิดทุกวัน 10:00 - 22:00 น.',
+        priceRange: 'เข้าฟรี (อาหาร/ช้อปปิ้งตามชอบ)',
+        minPrice: 0,
+        address: '946 ถ.พระรามที่ 4 แขวงสีลม เขตบางรัก กรุงเทพมหานคร 10500',
+        phone: '02-407-0111',
+        photo: 'https://static-2026.dezeen.com/uploads/2026/06/linehouse-central-park-bangkok-shopping-centre-interiors-_dezeen_2364_col_10-411x617.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f1409f7417b:0x2c7eae4e7f8633ff?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ห้างแลนด์มาร์กใหม่ล่าสุดหัวมุมสีลม ดีไซน์โถงเอเทรียมสวยอลังการ เดินแอร์เย็นทะลุขึ้นสวนลอยฟ้าดุสิตอรุณได้เลย',
+        fullReview: 'ศูนย์การค้าระดับไฮไลต์แห่งใหม่ของย่านสีลมที่โดดเด่นด้วยงานสถาปัตยกรรมโถงโค้งสุดประณีต ร้านอาหารดัง คาเฟ่ และจุดตกแต่งเทศกาลปีใหม่ทั่วทั้งอาคาร แถมเชื่อมตรงขึ้นไปยังสวนลอยฟ้าดุสิตอรุณ (ชั้น 4 - 7) ได้อย่างสะดวกสบาย เดินชิลล์ได้ทั้งวันแบบไม่กลัวแดด',
+        cozyTip: 'ชวนแฟนเดินชมไฟและหามื้อเย็นอร่อยๆ ด้านในห้างก่อน แล้วค่อยกดลิฟต์ขึ้นไปรับลมชมวิวกลางคืนบนสวนลอยฟ้าดุสิตอรุณต่อในตึกเดียวกันเลย',
+        signatureMenus: [
+          { name: 'เดินชมห้าง & จุดถ่ายรูปไฟปีใหม่', price: 'ฟรี' },
+          { name: 'โซนร้านอาหาร & คาเฟ่ชั้น G - 5', price: '150 - 500฿' },
+          { name: 'ทางเชื่อมขึ้นสวนลอยฟ้าดุสิตอรุณ (ชั้น 4-7)', price: 'ฟรี' }
+        ],
+        amenities: ['เข้าฟรี', 'แอร์เย็นฉ่ำ', 'เชื่อม MRT สีลม', 'ติดสวนลอยฟ้า']
+      },
+      {
+        id: 'silom-edge-stroll',
+        kind: 'stroll',
+        pinNumber: '★7',
+        name: 'สีลมเอจ (Silom Edge)',
+        thaiSubtitle: 'หัวมุมถนนสีลม - พระราม 4 · เปิด 24 ชั่วโมง',
+        badge: 'เปิด 24 ชม. · นั่งชิลล์ข้ามคืน',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.7297,
+        lng: 100.5360,
+        walkMins: 2,
+        walkMeters: 140,
+        walkNote: 'เดินจาก MRT สีลม ทางออก 2 ขึ้นสกายวอล์กเชื่อมเข้าชั้น 2 สีลมเอจได้เลย',
+        rating: 4.2,
+        reviewCount: '1,500+',
+        hours: 'เปิดบริการ 24 ชั่วโมง (บางร้านค้าเปิดตามเวลา)',
+        priceRange: 'เข้าฟรี (ฟู้ดคอร์ท/ของกิน 60 - 250฿)',
+        minPrice: 0,
+        address: '2 ถ.สีลม แขวงสุริยวงศ์ เขตบางรัก กรุงเทพมหานคร 10500',
+        phone: '02-764-6999',
+        photo: 'https://www.silomedge.com/content/dam/frasersproperty/feature/project/frasers-thailand/silom-edge/home-banner/silom%20Edge.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29ff95a0d3c29:0x944a37ddcdc8fb82?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'แฮงเอาต์สีลมที่เปิดตลอด 24 ชม. มีทั้งฟู้ดคอร์ทราคาดี ตู้เกม ร้านนั่งชิลล์ เหมาะต่อเดทคืนข้ามปี',
+        fullReview: 'อาคารมิกซ์ยูสสไตล์โมเดิร์นสีแดงสดหัวมุมสีลมที่คึกคักตั้งแต่เช้าจรดดึก ด้านในมีศูนย์อาหารราคาน่ารัก คาเฟ่ ร้านอาหารญี่ปุ่น ตู้เกมอาร์เคด และร้านนั่งชิลล์บนชั้นบนๆ เป็นจุดพักขาหรือต่อเดทหลังเคาท์ดาวน์ที่เดินทางกลับ MRT สีลมได้สะดวกสุดๆ',
+        cozyTip: 'ถ้าเดินดูไฟปีใหม่จนดึกแล้วหิว ที่นี่มีโซนอาหารและคาเฟ่ที่เปิดดึกถึง 24 ชม. แวะเติมพลังกันก่อนกลับบ้านสบายมาก',
+        signatureMenus: [
+          { name: 'เดินเล่น & ถ่ายรูปมุมสกายวอล์ก', price: 'ฟรี' },
+          { name: 'โซนฟู้ดคอร์ทชั้น B1 (เปิดดึก)', price: '60 - 150฿' },
+          { name: 'ตู้เกม / ร้านนั่งชิลล์ชั้นบน', price: '100 - 350฿' }
+        ],
+        amenities: ['เข้าฟรี', 'เปิด 24 ชั่วโมง', 'เชื่อมสกายวอล์ก', 'ของกินราคาน่ารัก']
+      },
+      {
+        id: 'green-bridge-bkk',
+        kind: 'stroll',
+        pinNumber: '★8',
+        name: 'สะพานเขียว สวนลุมพินี - เบญจกิติ (Green Bridge)',
+        thaiSubtitle: 'ทางเดินลอยฟ้าสีเขียวเชื่อม 2 สวนใหญ่ · ปรับโฉมใหม่ 2026',
+        badge: 'ทางเดินลอยฟ้า · 4.5★ (ฟีลญี่ปุ่น)',
+        badgeType: 'nature',
+        tags: ['free', 'nature'],
+        lat: 13.73397,
+        lng: 100.54777,
+        walkMins: 12,
+        walkMeters: 950,
+        walkNote: 'เดินผ่านสวนลุมพินีไปทางมุมตะวันออกเฉียงเหนือ (ถนนวิทยุ - ซอยสารสิน) เพื่อขึ้นทางเชื่อมสะพานเขียว',
+        rating: 4.5,
+        reviewCount: '287',
+        hours: 'เปิดทุกวัน 05:00 - 19:00 น.',
+        priceRange: 'เข้าฟรี',
+        minPrice: 0,
+        address: 'แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร 10330',
+        phone: '-',
+        photo: 'https://www.frasershospitality.com/content/dam/frasers-hospitality/english/fraser-cachet/moments/2022/new-green-spaces-to-explore-in-bangkok/Article_Cover_1200x650.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29ed8a9bf5cf1:0x4bb2bdce459dc01c?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ทางเดินลอยฟ้าสีเขียวระยะทาง 1.3 กม. ปรับโฉมใหม่ปี 2026 พื้นหินแกรนิตเดินสบาย แสงเย็นฟีลญี่ปุ่นสุดโรแมนติก',
+        fullReview: 'เส้นทางเดิน-วิ่งลอยฟ้าสีเขียวอันเป็นเอกลักษณ์ที่เชื่อมสวนลุมพินีกับสวนเบญจกิติเข้าด้วยกัน เพิ่งปรับปรุงภูมิทัศน์และเปิดโฉมใหม่ในปี 2026 เพิ่มความร่มรื่นและสิ่งอำนวยความสะดวกครบครัน แสงช่วง 16:30 - 18:00 น. สวยละมุนมากเหมือนเดินอยู่ในย่านชุมชนญี่ปุ่น',
+        cozyTip: 'แนะนำเริ่มเดินจากฝั่งสวนลุมพินีช่วง 16:30 น. แสงสีทองกำลังสวย ลมเย็นพัดตลอดทาง และมีทางลาดสำหรับรถเข็นเดินสบายมาก',
+        signatureMenus: [
+          { name: 'เดินเล่นชมวิว & ถ่ายรูปสตรีทฟีลญี่ปุ่น', price: 'ฟรี' },
+          { name: 'เดินเชื่อมต่อไปชมวิวพระอาทิตย์ตกที่สวนเบญจกิติ', price: 'ฟรี' }
+        ],
+        amenities: ['เข้าฟรี', 'ปรับโฉมใหม่ 2026', 'แสงเย็นสวยมาก', 'มีทางลาดเดินสะดวก']
+      },
+      {
+        id: 'neilson-hays-library',
+        kind: 'stroll',
+        pinNumber: '★9',
+        name: 'ห้องสมุดเนียลสัน เฮส์ (Neilson Hays Library)',
+        thaiSubtitle: 'ถ.สุรวงศ์ · อาคารนีโอคลาสสิกสีขาวอายุกว่า 100 ปี',
+        badge: 'คลาสสิกอบอุ่น · 4.5★ (สายอาร์ต)',
+        badgeType: 'nature',
+        tags: ['nature', 'hangout'],
+        lat: 13.72722,
+        lng: 100.52306,
+        walkMins: 14,
+        walkMeters: 1100,
+        walkNote: 'เดินจาก MRT สีลม เลียบถนนสีลมแล้วเลี้ยวเข้าถนนสุรวงศ์ (หรือต่อรถแท็กซี่/วิน 5 นาที)',
+        rating: 4.5,
+        reviewCount: '366',
+        hours: 'อังคาร - อาทิตย์ 09:30 - 17:00 น. (ปิดวันจันทร์)',
+        priceRange: 'ค่าเข้า 100 บาท (บุคคลทั่วไป)',
+        minPrice: 100,
+        address: '195 ถ.สุรวงศ์ แขวงสุริยวงศ์ เขตบางรัก กรุงเทพมหานคร 10500',
+        phone: '02-233-4999',
+        photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Bangkok_-_Si_Phraya_-_surawong_street_IMG_7401_neilson_hays_library.jpg/1280px-Bangkok_-_Si_Phraya_-_surawong_street_IMG_7401_neilson_hays_library.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e298d163d8561f:0xe981640e7da555fc?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ห้องสมุดประวัติศาสตร์สไตล์นีโอคลาสสิกสีขาวกลางสวนร่มรื่น มีแกลเลอรีงานศิลปะและคาเฟ่ในสวนเงียบสงบ',
+        fullReview: 'อาคารโบราณสถานสีขาวงดงามที่ออกแบบโดยสถาปนิกชาวอิตาลีและเปิดมาตั้งแต่ปี 1922 ภายในเงียบสงบอบอวลด้วยกลิ่นหนังสือ มีห้องแสดงงานศิลปะ Rotunda Gallery และสวนสีเขียวด้านหน้าพร้อมร้านกาแฟ F.I.X. Cafe ให้มานั่งพักใจหนีความวุ่นวายของสีลมได้อย่างดี',
+        cozyTip: 'เหมาะมากสำหรับเดทช่วงกลางวันวันหยุดปีใหม่ (เช็กวันหยุดนักขัตฤกษ์ก่อนไป) เดินดูแกลเลอรีเสร็จแล้วมานั่งจิบกาแฟในสวนหน้าตึกสีขาว ถ่ายรูปสวยละมุนสุดๆ',
+        signatureMenus: [
+          { name: 'ค่าเข้าชมห้องสมุด (บุคคลทั่วไป)', price: '100฿' },
+          { name: 'เดินชมแกลเลอรี & สวนรอบอาคาร', price: 'รวมในค่าเข้า' },
+          { name: 'จิบกาแฟที่ F.I.X. Cafe ในสวน', price: '100 - 160฿' }
+        ],
+        amenities: ['อาคารประวัติศาสตร์', 'แกลเลอรีศิลปะ', 'มีคาเฟ่ในสวน', 'บรรยากาศเงียบสงบ']
+      }
+    ];
+
+    const CAFE_LIST = [
+      {
+        id: 'sol-coffee',
+        pinNumber: 1,
+        name: 'SOL Coffee - Silom Edge',
+        thaiSubtitle: 'ชั้น 2 Silom Edge · ติดทางเชื่อม MRT/BTS',
+        badge: 'ในห้าง · ใกล้สุด',
+        badgeType: 'mall',
+        tags: ['mall', 'budget', 'weekend'],
+        lat: 13.72946,
+        lng: 100.53584,
+        walkMins: 2,
+        walkMeters: 140,
+        walkNote: 'เดินออก MRT สีลม ทางออก 2 ขึ้นสกายวอล์กเข้าชั้น 2 สีลมเอจเจอเลย',
+        rating: 4.1,
+        reviewCount: '134',
+        hours: 'เปิดทุกวัน 07:30 - 22:00 น.',
+        priceRange: '60 - 100 บาท',
+        minPrice: 60,
+        address: 'ชั้น 2 อาคารสีลมเอจ (Silom Edge), 2 ถ.สีลม แขวงสุริยวงศ์ เขตบางรัก',
+        phone: '083-174-2982',
+        photo: 'https://ak-d.tripcdn.com/images/1mi2j224x94rh09xv6024.jpg?proc=source/trip',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f72aa7c1ed7:0x3f690e48de47857b?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'แวะง่ายที่สุดในลิสต์ กาแฟและมัทฉะแยกชั้นสวย นมนัวคุ้มราคา เหมาะเริ่มต้นทริปเดินเล่นสีลม',
+        fullReview: 'ทำเลดีมากเพราะเดินเชื่อมจากรถไฟฟ้าเข้าตึก Silom Edge ชั้น 2 ก็เจอร้านทันที รีวิวชื่นชมว่ารสชาตินัวคุ้มราคาทั้งเมนูกาแฟและมัทฉะ ตัว Dalgona Latte ใช้เมล็ดบราซิลเข้ากับรังผึ้งหอมหวาน แอร์เย็นและพนักงานเป็นกันเอง',
+        cozyTip: 'เหมาะแวะเติมพลังก่อนเดินเที่ยวต่อ หรือมานั่งพักแอร์เย็นๆ ช่วงบ่าย (ที่นั่งเป็นแบบกะทัดรัด เหมาะแวะพักสั้นๆ)',
+        signatureMenus: [
+          { name: 'Dalgona Latte (เมล็ดบราซิล)', price: '85฿' },
+          { name: 'Matcha Latte แยกชั้น', price: '85฿' },
+          { name: 'Premium Cocoa / Thai Tea', price: '65฿' },
+          { name: 'Red Velvet Soft Cookie', price: '60฿' }
+        ],
+        amenities: ['แอร์เย็น', 'ติดทางเชื่อมรถไฟฟ้า', 'รับบัตร/สแกนจ่าย', 'เปิดถึง 4 ทุ่ม']
+      },
+      {
+        id: 'dusit-gourmet',
+        pinNumber: 2,
+        name: 'Dusit Gourmet - Baan Dusit Thani',
+        thaiSubtitle: 'บ้านดุสิตธานี · ถ.ศาลาแดง',
+        badge: 'บ้านสีขาวกลางสวน · เดทสุดโรแมนติก',
+        badgeType: 'date',
+        tags: ['cozy-date', 'weekend'],
+        lat: 13.7270,
+        lng: 100.5378,
+        walkMins: 4,
+        walkMeters: 300,
+        walkNote: 'เดินจาก MRT สีลม เลี้ยวเข้าถนนศาลาแดงตรงมาประมาณ 300 เมตร',
+        rating: 4.4,
+        reviewCount: '547',
+        hours: 'เปิดทุกวัน 07:00 - 22:00 น.',
+        priceRange: '100 - 300 บาท',
+        minPrice: 100,
+        address: 'บ้านดุสิตธานี, 116-1 ถ.ศาลาแดง แขวงสีลม เขตบางรัก',
+        phone: '02-200-9009',
+        photo: 'https://www.dusit.com/dusitthani-bangkok/wp-content/uploads/sites/26/2024/06/DTBK-Website-Featured-800x600px-31.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f0d36fb87c1:0xf4b1511ca19036d0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'บ้านสีขาวสไตล์โคโลเนียลกลางสวนร่มรื่น โคซี่และโรแมนติกมาก เหมาะพามานั่งจิบชาบ่ายและกินครัวซองต์',
+        fullReview: 'บรรยากาศอบอุ่นเหมือนหลุดมาอยู่บ้านสวนสไตล์อังกฤษใจกลางสีลม โซฟานุ่มนั่งสบาย แสงธรรมชาติสวยมาก รีวิวชมเรื่องครัวซองต์กรอบหอมเนย มัทฉะคาปูชิโน่ และเซต Afternoon Tea ที่จัดเสิร์ฟสวย พนักงานบริการน่ารักมาก',
+        cozyTip: 'แนะนำสั่งเซต Afternoon Tea แชร์กันสองคน นั่งมุมริมกระจกมองเห็นสวน หรือจะพาสัตว์เลี้ยงมาก็ได้เพราะร้าน Pet-friendly',
+        signatureMenus: [
+          { name: 'Afternoon Tea Set (แชร์ 2 คน)', price: 'ตามเซต' },
+          { name: 'Butter Croissant กรอบหอม', price: '100฿+' },
+          { name: 'Matcha Cappuccino', price: '140฿+' },
+          { name: 'เบเกอรี่โฮมเมด & เมนู Brunch', price: '120 - 300฿' }
+        ],
+        amenities: ['วิวสวนร่มรื่น', 'Free Wi-Fi', 'Pet-Friendly', 'มีเมนูวีแกน/มังสวิรัติ']
+      },
+      {
+        id: 'wide-awake',
+        pinNumber: 3,
+        name: 'WIDE AWAKE COFFEE',
+        thaiSubtitle: 'ซ.ยมราช ถ.ศาลาแดง · คาเฟ่ Local ลับๆ',
+        badge: 'Local 5.0★ · ราคาน่ารักมาก',
+        badgeType: 'local',
+        tags: ['local', 'budget'],
+        lat: 13.7272,
+        lng: 100.5384,
+        walkMins: 4,
+        walkMeters: 320,
+        walkNote: 'เดินเข้าถนนศาลาแดง เลี้ยวเข้าซอยยมราช (ใกล้บ้านดุสิตธานี)',
+        rating: 5.0,
+        reviewCount: '163',
+        hours: 'จันทร์ - ศุกร์ 07:00 - 16:00 น. (ปิดเสาร์-อาทิตย์)',
+        priceRange: '45 - 90 บาท',
+        minPrice: 45,
+        address: '23 ซ.ยมราช ถ.ศาลาแดง แขวงสีลม เขตบางรัก',
+        phone: '081-149-9348',
+        photo: 'https://ak-d.tripcdn.com/images/1mi04224x9b1l8pbu8435_Q90.jpg?proc=source/trip',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29ff0b059f36f:0x4db0848fc3827915?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ร้าน Local ลับๆ ได้คะแนนเต็ม 5.0 ดาว เจ้าของสุภาพใจดี เมล็ดกาแฟเลือกได้เยอะ ราคาแค่ 45 - 90 บาท',
+        fullReview: 'สแตนด์กาแฟโลคอลขวัญใจชาวออฟฟิศย่านศาลาแดงที่รีวิวชมเป็นเสียงเดียวกันว่าคุณภาพเกินราคา มีเมล็ดกาแฟจากหลายโรงคั่วให้เลือก เจ้าของร้านอัธยาศัยดีและใส่ใจทุกรายละเอียด เมนูสร้างสรรค์เยอะทั้งกาแฟและมัทฉะ',
+        cozyTip: 'ร้านเปิดเฉพาะวันจันทร์ - ศุกร์ และเป็นแบบเคาน์เตอร์ Open-air ไม่มีแอร์ เหมาะชวนกันแวะซื้อแก้วโปรดแล้วเดินเล่นต่อ',
+        signatureMenus: [
+          { name: 'Honey Lime Americano', price: '55 - 75฿' },
+          { name: 'Iced Matcha Latte', price: '60฿' },
+          { name: 'Esyen / Double Ristretto', price: '50 - 70฿' },
+          { name: 'Toffeenut Latte', price: '65 - 85฿' }
+        ],
+        amenities: ['ร้าน Local แท้', 'เลือกเมล็ดกาแฟได้', 'ราคาประหยัด', 'รับบัตร/สแกนจ่าย']
+      },
+      {
+        id: 'hop-coffee',
+        pinNumber: 4,
+        name: 'H.O.P. coffee bar',
+        thaiSubtitle: 'ซ.ศาลาแดง 2 · คาเฟ่ Local มินิมอลโทนขาว',
+        badge: 'Local มินิมอล · 4.8★',
+        badgeType: 'local',
+        tags: ['local', 'cozy-date', 'budget', 'weekend'],
+        lat: 13.7276,
+        lng: 100.5354,
+        walkMins: 4,
+        walkMeters: 320,
+        walkNote: 'เดินผ่าน Silom Complex เลี้ยวเข้าซอยศาลาแดง 2 อยู่ที่ชั้น G สีลมแกรนด์เทอเรส',
+        rating: 4.8,
+        reviewCount: '120',
+        hours: 'จันทร์, พุธ - อาทิตย์ 08:00 - 17:00 น. (ปิดวันอังคาร)',
+        priceRange: '65 - 150 บาท',
+        minPrice: 65,
+        address: '1/235 ชั้น G คอนโดสีลม แกรนด์เทอเรส ซ.ศาลาแดง 2 ถ.ศาลาแดง',
+        phone: '095-056-1444',
+        photo: 'https://www.lemon8-app.com/seo/image?item_id=7507077340938600978&index=0&sign=5958d67c24da59fff61b01a9d3276fc0',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f42d627f88f:0x7a0ec95da67d8e63?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่มินิมอลโทนขาวครีมสะอาดตา บรรยากาศสงบ มีชั้น 2 ให้นั่งคุยกันเพลินๆ ลาเต้ร้อนแค่ 85 บาท',
+        fullReview: 'ร้านโลคอลที่ตกแต่งคลีนและอบอุ่นมาก แสงธรรมชาติส่องสวย รีวิวประทับใจทั้งความใส่ใจของพนักงาน (เสิร์ฟน้ำเย็นคู่กาแฟ) เมนูซิกเนเจอร์ที่หากินยาก มีนมโอ๊ตให้เปลี่ยน และมีครอฟเฟิลทั้งแบบหวานและคาวให้สั่งกินคู่กัน',
+        cozyTip: 'อย่าลืมเช็กวันก่อนไปเพราะร้านปิดทุกวันอังคาร มุมชั้น 2 เงียบสงบเหมาะมานั่งพักคุยกันสองคนมาก',
+        signatureMenus: [
+          { name: 'Hot Latte (เสิร์ฟพร้อมน้ำเย็น)', price: '85฿' },
+          { name: 'Houjicha Latte / Oat Milk Latte', price: '95 - 120฿' },
+          { name: 'Orange Juice Americano', price: '100 - 120฿' },
+          { name: 'Sweet & Savoury Croffle', price: '65 - 125฿' }
+        ],
+        amenities: ['มินิมอลโทนขาว', 'มีชั้น 2 เงียบสงบ', 'มีนมโอ๊ต', 'มี Wi-Fi']
+      },
+      {
+        id: 'gatta-cafe',
+        pinNumber: 5,
+        name: 'GATTA CAfe (Park Silom)',
+        thaiSubtitle: 'ชั้น L อาคาร Park Silom · Specialty Coffee',
+        badge: 'ในห้าง · 4.8★ (898 รีวิว)',
+        badgeType: 'mall',
+        tags: ['mall', 'weekend'],
+        lat: 13.7273,
+        lng: 100.5344,
+        walkMins: 4,
+        walkMeters: 350,
+        walkNote: 'เดินบนสกายวอล์กศาลาแดงเชื่อมเข้าอาคาร Park Silom ลงมาที่ชั้น L',
+        rating: 4.8,
+        reviewCount: '898',
+        hours: 'เปิดทุกวัน 08:30 - 16:30 น.',
+        priceRange: '90 - 180 บาท',
+        minPrice: 90,
+        address: 'ชั้น L อาคารพาร์ค สีลม (Park Silom), ถ.สีลม / ถ.คอนแวนต์ แขวงสีลม',
+        phone: '096-079-8822',
+        photo: 'https://classpass-res.cloudinary.com/image/upload/f_auto/q_auto/h6rgvnmuomsljzwfwezm.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f1de18a8ce7:0xa6d7d37b2287e7a9?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'Specialty Coffee เรตติ้งโหด 4.8 ใน Park Silom เด่นทั้งเอสเปรสโซ่เครื่อง Slayer และมัทฉะหลายเกรด',
+        fullReview: 'ร้านดังใน Park Silom ที่ได้รีวิวชื่นชมเกือบ 900 รีวิว คอกาแฟเลิฟเมล็ดคั่วอ่อนที่สกัดจากเครื่อง Slayer ส่วนสายชาเขียวก็เลือกเกรดมัทฉะได้หลายระดับในราคาที่จับต้องได้ เสิร์ฟบนถาดไม้น่ารัก ถ่ายรูปขึ้นมาก',
+        cozyTip: 'ร้านปิดค่อนข้างไว (16:30 น.) แนะนำมาช่วงสายถึงบ่ายต้นๆ และเดินเชื่อมจากสกายวอล์กเข้าตึกได้แบบไม่โดนแดด',
+        signatureMenus: [
+          { name: 'Specialty Light Roast Espresso', price: '90 - 135฿' },
+          { name: 'Iced Latte / ลาเต้อาร์ต', price: '95 - 130฿' },
+          { name: 'Ceremonial Matcha (เลือกเกรดได้)', price: '110 - 180฿' },
+          { name: 'Biscuits & ขนมอบประจำวัน', price: '80 - 140฿' }
+        ],
+        amenities: ['ในห้างแอร์เย็น', 'Free Wi-Fi', 'เครื่อง Slayer', 'เดินเชื่อมสกายวอล์ก']
+      },
+      {
+        id: 'roots-saladaeng',
+        pinNumber: 6,
+        name: 'Roots at Saladaeng',
+        thaiSubtitle: 'theCOMMONS Saladaeng · ถ.ศาลาแดง',
+        badge: 'คอมมูนิตี้มอลล์ · โรסטเตอร์ไทย',
+        badgeType: 'mall',
+        tags: ['mall', 'cozy-date', 'weekend'],
+        lat: 13.7260,
+        lng: 100.5387,
+        walkMins: 5,
+        walkMeters: 420,
+        walkNote: 'เดินเข้าถนนศาลาแดง ผ่านบ้านดุสิตธานีมานิดเดียวก็จะเจอ theCOMMONS',
+        rating: 4.4,
+        reviewCount: '132',
+        hours: 'เปิดทุกวัน 07:30 - 17:30 น.',
+        priceRange: '100 - 160 บาท',
+        minPrice: 100,
+        address: 'theCOMMONS Saladaeng, 126 ถ.ศาลาแดง แขวงสีลม เขตบางรัก',
+        phone: '080-958-0255',
+        photo: 'https://nxtryrkjjufbunvzqwsy.supabase.co/storage/v1/object/public/cafe-photos/aca6371a-201d-42aa-804e-1152edb96979/aca6371a-201d-42aa-804e-1152edb96979_0_1787775164.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f2edb3f1e75:0x9fc98d5ea9d5a716?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'โรสเตอร์กาแฟไทยชื่อดังใน theCOMMONS บรรยากาศโปร่งสบาย มี Cold Brew นุ่มๆ และเดินหาของกินต่อได้เลย',
+        fullReview: 'สาขาศาลาแดงบรรยากาศชิลล์และอบอุ่น มีโซนเบาะนั่งรับแสงธรรมชาติสวยๆ โดดเด่นเรื่อง Cold Brew ที่รสสมูทไม่ขมบาด และมีเมนู Non-coffee สดชื่นอย่าง Sugar Cane Lemonade พนักงานเป็นมิตร แนะนำเมล็ดเก่ง',
+        cozyTip: 'เหมาะมากสำหรับวันเสาร์-อาทิตย์ เพราะกินกาแฟเสร็จแล้วสามารถนั่งเล่นหรือกินมื้อกลางวันต่อใน theCOMMONS ได้เลย',
+        signatureMenus: [
+          { name: 'Cold Brew Black Coffee', price: '110 - 130฿' },
+          { name: 'Orange Tonic Cold Brew', price: '130฿' },
+          { name: 'Sugar Cane Lemonade', price: '110฿' },
+          { name: 'Barista\'s Choice ประจำเดือน', price: '140 - 160฿' }
+        ],
+        amenities: ['ที่นั่งโปร่งแสงสวย', 'มีโซน Outdoor', 'ใกล้ร้านอาหารเยอะ', 'รับบัตร/สแกนจ่าย']
+      },
+      {
+        id: 'pobnar',
+        pinNumber: 7,
+        name: 'พบหน้า specialty coffee & roastery',
+        thaiSubtitle: 'ถ.คอนแวนต์ · โรงคั่ว Local + น้องแมวส้ม',
+        badge: 'Local ฮิตมาก · 4.7★ มีน้องแมวส้ม',
+        badgeType: 'local',
+        tags: ['local', 'cozy-date', 'budget', 'weekend'],
+        lat: 13.7256,
+        lng: 100.5345,
+        walkMins: 6,
+        walkMeters: 500,
+        walkNote: 'เดินทะลุหลัง Park Silom เข้าถนนคอนแวนต์ สังเกตซอยเล็กข้างร้านพาสต้า La Dotta',
+        rating: 4.7,
+        reviewCount: '515',
+        hours: 'จ. - ศ. 07:30 - 17:00 น. · ส. - อา. 08:00 - 17:00 น.',
+        priceRange: '65 - 120 บาท',
+        minPrice: 65,
+        address: '12/13 ถ.คอนแวนต์ แขวงสีลม เขตบางรัก (สุดซอยเล็กข้างร้าน La Dotta)',
+        phone: '094-414-2656',
+        photo: 'https://nxtryrkjjufbunvzqwsy.supabase.co/storage/v1/object/public/cafe-photos/430bc554-a235-48b7-a2b9-d5d552f11ae4/430bc554-a235-48b7-a2b9-d5d552f11ae4_2_1787774979.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f13c1e63731:0xf411b63ab35d483?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'บ้านไม้โฮมมี่และโรงคั่วลับในซอยคอนแวนต์ กาแฟดีมากราคาน่ารัก แถมมีน้องแมวส้มอ้วนตัวกลมรอต้อนรับ!',
+        fullReview: 'Hidden Gem ตัวจริงของย่านสีลมที่รีโนเวทบ้านหลังเล็กในตรอกเป็นโรงคั่วกาแฟ ฟีลอบอุ่นเหมือนมาบ้านเพื่อน เปิดเพลงแจ๊สเบาๆ กาแฟคั่วเองคุณภาพดีแต่ราคาไม่แรง (Flat White ต่ำกว่า 100฿, 2 แก้วบางทีแค่ 130฿) ตอนนี้ขยายโซนบ้านข้างๆ เพิ่มที่นั่งแล้วด้วย',
+        cozyTip: 'ไฮไลต์ที่แฟนต้องหลงรักคือมีน้องแมวส้มอ้วนเฟรนด์ลี่และน้องหมาในร้าน แวะมาถ่ายรูปเล่นกับน้องๆ ได้ (ต้องถอดรองเท้าก่อนเข้าบ้าน)',
+        signatureMenus: [
+          { name: 'Dirty Coffee / Flat White', price: '75 - 95฿' },
+          { name: 'Coconut Coffee / Matcha Fresh Coconut', price: '65 - 85฿' },
+          { name: 'Orangina (กาแฟส้มโซดา เมล็ดขุนช่างเคี่ยน)', price: '95 - 110฿' },
+          { name: 'Ume Coffee (กาแฟบ๊วย)', price: '90฿' }
+        ],
+        amenities: ['โรงคั่ว Local', 'มีน้องแมวส้ม & น้องหมา', 'ฟีลบ้านอบอุ่น', 'ราคาน่ารัก']
+      },
+      {
+        id: 'casa-lapin',
+        pinNumber: 8,
+        name: 'CASA LAPIN x Siri Sathorn',
+        thaiSubtitle: 'ซ.ศาลาแดง 1 · โทนขาวอบอุ่น นั่งสบาย',
+        badge: 'เดทชิลล์ · ที่นั่งกว้าง',
+        badgeType: 'date',
+        tags: ['cozy-date', 'weekend'],
+        lat: 13.72539,
+        lng: 100.53870,
+        walkMins: 6,
+        walkMeters: 470,
+        walkNote: 'เดินเข้าถนนศาลาแดง เลี้ยวเข้าซอยศาลาแดง 1 อยู่ใต้โรงแรมศิริสาทร',
+        rating: 4.5,
+        reviewCount: '168',
+        hours: 'เปิดทุกวัน 07:00 - 17:00 น.',
+        priceRange: '100 - 200 บาท',
+        minPrice: 100,
+        address: '27 ซ.ศาลาแดง 1 (โรงแรมศิริสาทร) แขวงสีลม เขตบางรัก',
+        phone: '091-773-1727',
+        photo: 'https://nomadable.fra1.cdn.digitaloceanspaces.com/places/casa-lapin-specialty-coffee-x-siri-sathorn-saladaeng/1793520944816-2.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29907f25a3f33:0x8423f7a9fd115fb6?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่โทนขาวสะอาดตาน่านั่งมาก เงียบสงบ มีทั้งมุมอินดอร์และเอาท์ดอร์ เหมาะนั่งจิบกาแฟกินชีสเค้กยาวๆ',
+        fullReview: 'สาขาศาลาแดงซ่อนตัวอยู่ในซอยเงียบๆ บรรยากาศผ่อนคลายและที่นั่งค่อนข้างกว้างกว่าคาเฟ่ทั่วไปในสีลม รีวิวชมเรื่อง Dirty Latte, Thai Style Coffee และขนมอย่าง Caramel Cheesecake กับวาฟเฟิลไอศกรีมชาไทย',
+        cozyTip: 'หมายเหตุเล็กน้อย: ตั้งแต่ พ.ค. 2025 ร้านรับชำระแบบ Cashless (สแกนจ่าย/บัตร) เท่านั้น ไม่รับเงินสดนะ',
+        signatureMenus: [
+          { name: 'Dirty Latte / Latte Spanner', price: '120 - 150฿' },
+          { name: 'Thai Style Coffee', price: '110 - 130฿' },
+          { name: 'Caramel Cheesecake', price: '140 - 180฿' },
+          { name: 'Waffle with Thai Tea Ice Cream', price: '180 - 200฿' }
+        ],
+        amenities: ['ที่นั่งกว้างสบาย', 'บรรยากาศเงียบ', 'มีโซน Outdoor', 'Cashless Only']
+      },
+      {
+        id: 'la-cabra',
+        pinNumber: 9,
+        name: 'La Cabra Bakery (Silom)',
+        thaiSubtitle: 'ซ.สีลม 3 · เบเกอรี่สไตล์เดนมาร์กสุดฮิต',
+        badge: 'เบเกอรี่เดนมาร์ก · 1,000+ รีวิว',
+        badgeType: 'local',
+        tags: ['local', 'weekend'],
+        lat: 13.7257,
+        lng: 100.5319,
+        walkMins: 8,
+        walkMeters: 650,
+        walkNote: 'เดินบนสกายวอล์กไปทาง BTS ศาลาแดง ลงฝั่งถนนสีลมแล้วเลี้ยวเข้าซอยสีลม 3',
+        rating: 4.3,
+        reviewCount: '1,000+',
+        hours: 'จ. - ศ. 07:30 - 17:30 น. · ส. - อา. 07:30 - 17:00 น.',
+        priceRange: '120 - 250 บาท',
+        minPrice: 120,
+        address: '5 ซ.สีลม 3 แขวงสีลม เขตบางรัก',
+        phone: '084-246-2295',
+        photo: 'https://www.bkkmenu.com/files/2024/04/LaCabraBakery-7.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29fa1ea5c4c37:0x63a9831fb0dc165a?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'เบเกอรี่อบสดใหม่จากเดนมาร์ก กลิ่นหอมทั่วร้าน เด่นมากเรื่อง Cardamom Bun, Sourdough และทาร์ตไข่แป้งฟู',
+        fullReview: 'ร้านเบเกอรี่และกาแฟสไตล์นอร์ดิกโทนเอิร์ธโทนคลีนๆ ที่มีครัวเปิดอบขนมสดใหม่ด้านหลัง ขนมขึ้นชื่อคือ Cardamom Bun หอมเครื่องเทศ ขนมปังซาวโดว์กินคู่เนยบราวน์บัตเตอร์กับแยมโฮมเมด และทาร์ตไข่กรอบนอกนุ่มใน',
+        cozyTip: 'ที่นั่งในร้านมีค่อนข้างน้อยและต้องสั่งที่เคาน์เตอร์ก่อนนั่ง ราคาค่อนข้างพรีเมียม (Flat White 160฿) แนะนำมาเช้าๆ หรือซื้อขนมกลับไปทานด้วยกัน',
+        signatureMenus: [
+          { name: 'Cardamom Bun อบอุ่นๆ', price: '100 - 140฿' },
+          { name: 'Sourdough + Brown Butter & Jam', price: '150 - 190฿' },
+          { name: 'Flaky Egg Tart ทาร์ตไข่แป้งฟู', price: '110 - 140฿' },
+          { name: 'Flat White / Iced Latte', price: '150 - 160฿' }
+        ],
+        amenities: ['อบสดใหม่ทุกวัน', 'สไตล์นอร์ดิกคลีน', 'รับบัตร/สแกนจ่าย', 'เหมาะซื้อ Takeaway']
+      },
+      {
+        id: 'beans-central-park',
+        pinNumber: 10,
+        name: 'BEANS Coffee Roaster Central Park',
+        thaiSubtitle: 'ชั้น G ดุสิต เซ็นทรัล พาร์ค · เปิดถึง 4 ทุ่ม',
+        badge: 'ในห้าง · เปิดดึก 4.6★',
+        badgeType: 'mall',
+        tags: ['mall', 'weekend'],
+        lat: 13.7287,
+        lng: 100.5378,
+        walkMins: 2,
+        walkMeters: 160,
+        walkNote: 'เดินจาก MRT สีลม ทางออก 2 เข้าชั้น G ศูนย์การค้า Central Park Bangkok',
+        rating: 4.6,
+        reviewCount: '214',
+        hours: 'เปิดทุกวัน 08:30 - 22:00 น.',
+        priceRange: '90 - 180 บาท',
+        minPrice: 90,
+        address: 'ชั้น G Central Park Bangkok ถ.พระรามที่ 4 แขวงสีลม เขตบางรัก',
+        phone: '094-666-1799',
+        photo: 'https://dineout.grab.com/_next/image?url=%2Fapi%2Fimage-proxy%3Furl%3Dhttps%253A%252F%252Fhuawei-food-cms.grab.com%252Fcompressed_webp%252Fmerchants%252F3-C7VGRYW1R3NZUA%252Fphotoexhibitiondetail%252F707f82f3d0534637bf95602343cf92a6_1789110087808705068.webp&w=3840&q=75',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f007b20948b:0xe04d022620345d35?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'โรงคั่วกาแฟดังสาขาห้างใหม่ มีเมล็ดให้เลือกเยอะมาก ครัวซองต์อร่อย และเปิดยาวถึง 22:00 น.',
+        fullReview: 'สาขาในดุสิต เซ็นทรัล พาร์ค ที่ตกแต่งเท่แต่อบอุ่น รีวิวชมเรื่องเมล็ดกาแฟที่มีให้เลือกหลากหลายมาก ราคายุติธรรมเมื่อเทียบกับคุณภาพ พนักงานแนะนำเมล็ดอย่างเป็นกันเอง มีทั้งครัวซองต์หอมๆ และเมล็ดแบ่งขายแบบ Single-dose ให้ซื้อกลับไปชงเองด้วย',
+        cozyTip: 'เป็นร้านที่เปิดดึกถึง 4 ทุ่ม หาได้ยากในย่านสีลม เหมาะมากถ้าชวนกันมาเดินดูไฟปีใหม่ตอนเย็นแล้วอยากหาร้านกาแฟดีๆ นั่งพัก',
+        signatureMenus: [
+          { name: 'Iced Latte / Americano (เลือกเมล็ดได้)', price: '90 - 130฿' },
+          { name: 'Filter / Pour Over Single Origin', price: '130 - 180฿' },
+          { name: 'Freshly Baked Croissant', price: '95 - 140฿' },
+          { name: 'เมล็ดกาแฟ Single-dose กลับบ้าน', price: 'เริ่ม 30 - 60฿' }
+        ],
+        amenities: ['ในห้างแอร์เย็น', 'เปิดถึง 22:00 น.', 'เลือกเมล็ดได้เยอะ', 'ติด MRT สีลม']
+      },
+      {
+        id: 'coffee-club-park-silom',
+        pinNumber: 11,
+        name: 'THE COFFEE CLUB - Park Silom',
+        thaiSubtitle: 'ชั้น L อาคาร Park Silom · นั่งสบาย 4.8★',
+        badge: 'ในห้าง · 4.8★ (700 รีวิว)',
+        badgeType: 'mall',
+        tags: ['mall', 'cozy-date', 'weekend'],
+        lat: 13.7271,
+        lng: 100.5341,
+        walkMins: 4,
+        walkMeters: 350,
+        walkNote: 'เดินบนสกายวอล์กศาลาแดงเชื่อมเข้า Park Silom ลงมาชั้น L ยูนิต L01',
+        rating: 4.8,
+        reviewCount: '700',
+        hours: 'จ.-ศ. 07:00 - 20:00 น. / ส.-อา. 08:00 - 17:00 น.',
+        priceRange: '59 - 200 บาท',
+        minPrice: 59,
+        address: 'ชั้น L อาคารพาร์ค สีลม ยูนิต L01, 1 ถ.คอนแวนต์ แขวงสีลม',
+        phone: '065-291-9483',
+        photo: 'https://img.wongnai.com/p/400x0/2023/08/23/f9cd17377a3e4db3a3c3f6ba3a50e1c3.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f813ff5d6b7:0x85516919907ef6ae?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'บรรยากาศเงียบสงบน่านั่งคุยยาวๆ มีทั้งกาแฟ ขนม และอาหารจานร้อนราคาน่ารัก พร้อม Free Wi-Fi',
+        fullReview: 'สาขา Park Silom ได้รีวิวสูงถึง 4.8 ดาวจากกว่า 700 รีวิว จุดเด่นคือที่นั่งกว้างสบาย ไม่พลุกพล่าน พนักงานสุภาพบริการดี มีครบทั้งกาแฟ เบเกอรี อาหารบรันช์ เมนูมังสวิรัติ/วีแกน และโปรอาหารจานเดียวอย่างข้าวผัดเนื้อแดดเดียวไข่ดาวคู่ 159 บาท หรือชาเอิร์ลเกรย์เลมอน 59 บาท',
+        cozyTip: 'ถ้านัดเจอกันมื้อเที่ยงหรืออยากนั่งคุยกันนานๆ พร้อมทานอาหารจริงจังก่อนออกไปเดินเล่นลานไฟหน้า Park Silom ร้านนี้ลงตัวมาก',
+        signatureMenus: [
+          { name: 'Iced Earl Grey Lemon Tea', price: '59฿' },
+          { name: 'Flat White / Iced Latte', price: '115 - 145฿' },
+          { name: 'ข้าวผัดเนื้อแดดเดียวไข่ดาวคู่', price: '159฿' },
+          { name: 'All-Day Brunch / Bakery', price: '140 - 280฿' }
+        ],
+        amenities: ['ที่นั่งกว้างสบาย', 'มีอาหารจานหลัก', 'Free Wi-Fi', 'มีเมนูวีแกน/มังสวิรัติ']
+      },
+      {
+        id: 'entree-coffee-brunch',
+        pinNumber: 12,
+        name: 'Entree coffee & brunch',
+        thaiSubtitle: 'ซ.สีลม 8 · คาเฟ่สไตล์เกาหลี & น้องแมวสุดน่ารัก',
+        badge: 'Local เกาหลี · มีน้องแมว 4.5★',
+        badgeType: 'local',
+        tags: ['local', 'cozy-date', 'weekend'],
+        lat: 13.72783,
+        lng: 100.53036,
+        walkMins: 8,
+        walkMeters: 680,
+        walkNote: 'เดินจาก MRT สีลม เลียบถนนสีลมไปทางบางรัก แล้วเลี้ยวเข้าซอยสีลม 8',
+        rating: 4.5,
+        reviewCount: '315',
+        hours: 'เปิดทุกวัน 09:00 - 17:00 น.',
+        priceRange: '80 - 180 บาท',
+        minPrice: 80,
+        address: '130/7 ซอยสีลม 8 แขวงสุริยวงศ์ เขตบางรัก กรุงเทพมหานคร 10500',
+        phone: '092-299-1424',
+        photo: 'https://www.lemon8-app.com/seo/image?item_id=7143986957012451842&index=2&sign=8da72c5da6370fe76794419b9b2cfa01',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f7e7bb29519:0x5d39317b8c671152?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่โทนขาวสไตล์เกาหลีในซอยสีลม 8 เด่นเรื่องคานาเล่กรอบนอกนุ่มใน บัตเตอร์ต็อก และน้องแมวเจ้าถิ่นสุดเชื่อง',
+        fullReview: 'ร้านโลคอลน่ารักสไตล์เกาหลีคลีนๆ ที่สายขนมต้องเลิฟ รีวิวชมเรื่องคานาเล่ (Original & Green Tea) ที่อบมากรอบกำลังดี รวมถึง Butter Tteok และเฟรนช์โทสต์ในราคาที่จับต้องได้ แถมมีน้องแมวประจำร้านที่ขี้อ้อนเป็นกันเองคอยต้อนรับด้วย',
+        cozyTip: 'พื้นที่ร้านค่อนข้างกะทัดรัด ที่นั่งมีจำนวนจำกัด เหมาะแวะมาชิมคานาเล่ เล่นกับน้องแมว ถ่ายรูปน่ารักๆ แล้วเดินเล่นซอยสีลมต่อ',
+        signatureMenus: [
+          { name: 'Original & Green Tea Canelé', price: '75 - 95฿' },
+          { name: 'Butter Tteok / French Toast', price: '110 - 165฿' },
+          { name: 'Signature Coffee / Latte', price: '110 - 150฿' }
+        ],
+        amenities: ['สไตล์เกาหลีคลีน', 'มีน้องแมวประจำร้าน', 'ขนมอบโฮมเมด', 'เปิดทุกวัน']
+      },
+      {
+        id: 'cubic3-coffee-silom',
+        pinNumber: 13,
+        name: 'Cubic3 Coffee - United Center Silom',
+        thaiSubtitle: 'ชั้น B1 ตึก United Center สีลม · ร้าน Local 4.9★',
+        badge: 'Local คุ้มมาก · 4.9★',
+        badgeType: 'local',
+        tags: ['local', 'budget'],
+        lat: 13.72740,
+        lng: 100.53134,
+        walkMins: 7,
+        walkMeters: 600,
+        walkNote: 'เดินจาก MRT สีลม เลียบถนนสีลมไปที่อาคารยูไนเต็ดเซ็นเตอร์ ลงชั้น B1 (ตรงข้าม KFC)',
+        rating: 4.9,
+        reviewCount: '43',
+        hours: 'จันทร์ - ศุกร์ 07:00 - 17:00 น. (ปิดเสาร์-อาทิตย์)',
+        priceRange: '55 - 120 บาท',
+        minPrice: 55,
+        address: '323 อาคารยูไนเต็ดเซ็นเตอร์ ชั้น B1 ถ.สีลม แขวงสีลม เขตบางรัก',
+        phone: '097-763-5999',
+        photo: 'https://ucbuilding.com/media/bcfhufbs/cover2.jpg?width=1065&height=810',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f0058cd7a87:0xcb068f9220912e68?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ร้านกาแฟไม้โทนอบอุ่นใต้ตึกยูไนเต็ดฯ เรตติ้ง 4.9 ดาว กาแฟคั่วกลางละมุน ราคาดี มีไซส์ XXXL 4 ช็อตสุดคุ้ม',
+        fullReview: 'ร้านโลคอลขวัญใจสายกาแฟย่านสีลมที่โดดเด่นด้วยดีไซน์งานไม้โทนอบอุ่น บริการรวดเร็วและน่ารักมาก รสชาติกาแฟคั่วกลางนุ่มนวลในราคาเป็นมิตร มีไซส์ตั้งแต่แก้วเล็กไปจนถึงไซส์ยักษ์ XXXL (4 ช็อต) แถมพกแก้วส่วนตัวมามีส่วนลดเพิ่มด้วย',
+        cozyTip: 'ร้านเปิดเฉพาะวันจันทร์ - ศุกร์ เหมาะมากถ้ามานัดเจอกันวันธรรมดาตอนกลางวัน แวะซื้อไซส์ XXXL แบ่งกันกินหรือพกแก้วส่วนตัวมาลดราคาได้',
+        signatureMenus: [
+          { name: 'Iced Americano / Latte (Size S)', price: '55 - 75฿' },
+          { name: 'XXXL Coffee (4 Espresso Shots)', price: '100 - 120฿' },
+          { name: 'Fruit Coffee / Matcha Latte', price: '70 - 95฿' }
+        ],
+        amenities: ['ร้าน Local เรตติ้งสูง', 'ราคาประหยัด', 'นำแก้วมามีส่วนลด', 'ในอาคารแอร์เย็น']
+      },
+      {
+        id: 'beans-lalaisap',
+        pinNumber: 14,
+        name: 'BEANS Coffee Roaster Lalaisap',
+        thaiSubtitle: 'ซ.สีลม 5 (ตลาดละลายทรัพย์) · โรงคั่ว 4.9★',
+        badge: 'Local โรงคั่ว · 4.9★ (562 รีวิว)',
+        badgeType: 'local',
+        tags: ['local', 'budget', 'weekend'],
+        lat: 13.72642,
+        lng: 100.52974,
+        walkMins: 9,
+        walkMeters: 780,
+        walkNote: 'เดินจาก MRT สีลม เลียบถนนสีลมแล้วเลี้ยวเข้าซอยสีลม 5 (ตลาดละลายทรัพย์)',
+        rating: 4.9,
+        reviewCount: '562',
+        hours: 'จ.-ศ. 07:00 - 16:30 น. / ส.-อา. 08:30 - 16:30 น.',
+        priceRange: '80 - 150 บาท',
+        minPrice: 80,
+        address: 'ซอยสีลม 5 แขวงสีลม เขตบางรัก กรุงเทพมหานคร 10500',
+        phone: '082-750-0878',
+        photo: 'https://www.lemon8-app.com/seo/image?item_id=7685246981916148232&index=0&sign=a0a5e9ae97b4080e15c38b9b7fb39691',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e299284a4f60c5:0x96b3b16e9446f507?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่โรงคั่วบรรยากาศโปร่งสบายในซอยละลายทรัพย์ ได้ 4.9 ดาวจากกว่า 560 รีวิว เมล็ดให้เลือกกว่า 10 ตัวในราคาดีมาก',
+        fullReview: 'ร้านกว้างและน่านั่งกว่าที่คิด ด้านหลังเป็นห้องคั่วกาแฟจริงหอมฟุ้ง มีเมล็ดให้เลือกกว่า 10 ตัว โดยเฉพาะเฮาส์เบลนด์ซิกเนเจอร์ชื่อ "Lalaisap" ที่หอมถั่วกลมกล่อม Espresso on Rock เริ่มต้นแค่ 90 บาท มีถุงเมล็ด 20g ราคาเริ่ม 30 บาท แถมใจดีอนุญาตให้ซื้อขนมจากตลาดละลายทรัพย์มานั่งทานคู่กาแฟได้ด้วย',
+        cozyTip: 'ชวนแฟนเดินชิมของอร่อยในซอยละลายทรัพย์ก่อน แล้วถือขนมที่ชอบมานั่งตากแอร์เย็นๆ จิบเบลนด์ Lalaisap ในร้านนี้ได้เลย ฟินและประหยัดมาก',
+        signatureMenus: [
+          { name: 'House Blend "Lalaisap" (หอมถั่วกลมกล่อม)', price: '85 - 105฿' },
+          { name: 'Espresso on Rock', price: '90฿' },
+          { name: 'Single Origin Filter / Latte', price: '100 - 150฿' },
+          { name: 'ซองเมล็ดกาแฟทดลอง (20g)', price: 'เริ่ม 30฿' }
+        ],
+        amenities: ['โรงคั่วในร้าน', 'เมล็ดให้เลือก 10+ ตัว', 'นำขนมตลาดมาทานได้', 'เปิดทุกวัน']
+      }
+    ];
+
+    const RAMA9_ORIGIN = {
+      name: 'MRT พระราม 9 (BL20)',
+      shortName: 'MRT พระราม 9',
+      subtitle: 'จุดเริ่มต้น · ทางออก 2 เชื่อมอุโมงค์เซ็นทรัล พระราม 9 & G Tower',
+      lat: 13.75786,
+      lng: 100.56530,
+      mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29e8d08839e3d:0xaac9c5f9217557e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default'
+    };
+
+    const RAMA9_STROLL_LIST = [
+      {
+        id: 'central-rama9-stroll',
+        kind: 'stroll',
+        pinNumber: '★1',
+        name: 'เซ็นทรัล พระราม 9 (Central Rama 9)',
+        thaiSubtitle: 'ทางออก 2 อุโมงค์เชื่อมเข้าชั้น B โดยตรง',
+        badge: 'เชื่อม MRT · ไฟปีใหม่ 2027',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.75859,
+        lng: 100.56609,
+        walkMins: 2,
+        walkMeters: 120,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินตามทางเชื่อมใต้ดินเข้าห้างชั้น B ได้ทันที ไม่ต้องตากแดดหรือฝน',
+        rating: 4.5,
+        reviewCount: '31,600+',
+        hours: 'ทุกวัน 10:00 - 22:00 น.',
+        priceRange: 'เข้าฟรี (กิน-ช้อป 60 - 500฿)',
+        minPrice: 0,
+        address: '9/9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '02-103-5999',
+        photo: 'https://motionarray.imgix.net/motion-array-3167098-MkjgCOutoA-high_0014.jpg?w=660&q=60&fit=max&auto=format',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29e8d1d1880b7:0x215cdc7915c9483f?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ห้างคู่ใจสายเดทพระราม 9 เชื่อม MRT เข้าแอร์เย็นฉ่ำ ช่วงปีใหม่ลานหน้าห้างตกแต่งไฟสวย มีโรงหนังและฟู้ดคอร์ทชั้น B ราคาน่ารัก',
+        fullReview: 'ศูนย์การค้าใจกลางแยกพระราม 9 ที่เดินจาก MRT ทางออก 2 เชื่อมตรงเข้าชั้น B ได้เลย ช่วงเทศกาลปีใหม่ลานด้านหน้าและโถงกลางตกแต่งไฟสวยงาม มีครบทั้งโรงหนัง SFX Cinema โซนร้านอาหารชั้น 5-6 เกมอาร์เคด และฟู้ดคอร์ทชั้น B ที่ของกินเยอะราคาน่ารักมาก',
+        cozyTip: 'ช่วงเย็นแวะถ่ายรูปไฟประดับลานหน้าห้าง แล้วเดินข้ามฝั่งไปดูกล้องฟิล์มที่ฟอร์จูนทาวน์ หรือแวะนั่งกินขนมชั้น 6 ต่อได้สบายๆ',
+        signatureMenus: [
+          { name: 'เดินชมไฟประดับลานหน้าห้าง', price: 'ฟรี' },
+          { name: 'ฟู้ดคอร์ทชั้น B อาหารจานเดียว', price: '60 - 120฿' },
+          { name: 'ดูหนัง SFX Cinema ชั้น 7', price: '220 - 300฿' },
+          { name: 'ร้านอาหารและขนมชั้น 5-6', price: '150 - 500฿' }
+        ],
+        amenities: ['เข้าฟรี', 'เชื่อม MRT ใต้ดิน', 'โรงหนัง & อาร์เคด', 'แอร์เย็นสบาย']
+      },
+      {
+        id: 'fortune-town-stroll',
+        kind: 'stroll',
+        pinNumber: '★2',
+        name: 'ฟอร์จูนทาวน์ (Fortune Town)',
+        thaiSubtitle: 'หน้า MRT พระราม 9 ทางออก 1 · ถ.รัชดาภิเษก',
+        badge: 'กล้องฟิล์ม & แผ่นเสียง',
+        badgeType: 'mall',
+        tags: ['free', 'hangout'],
+        lat: 13.75910,
+        lng: 100.56465,
+        walkMins: 2,
+        walkMeters: 150,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 1 ขึ้นมาหน้าตึกฟอร์จูนทาวน์ทันที เดินเพียง 2 นาที',
+        rating: 4.3,
+        reviewCount: '12,300+',
+        hours: 'ทุกวัน 10:00 - 22:00 น.',
+        priceRange: 'เข้าฟรี (ช้อปตามชอบ)',
+        minPrice: 0,
+        address: '7 ถ.รัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
+        phone: '02-248-5855',
+        photo: 'https://bangkokforvisitors.com/shopping/malls/BKKfortuneTown.JPG',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29d4918d39f69:0x7c82b5cfabbf1f4a?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คอมมูนิตี้มอลล์สุดคลาสสิกที่เดินเพลินเกินคาด สวรรค์ของคนรักกล้องฟิล์ม แผ่นเสียงไวนิล ของสะสม Toys Land และร้านนวดผ่อนคลาย',
+        fullReview: 'ศูนย์การค้าฝั่งตรงข้ามเซ็นทรัล พระราม 9 ที่มีเสน่ห์แบบเฉพาะตัว นอกจากโซนไอทีแล้วยังรวมร้านกล้องฟิล์มและเลนส์มือสอง ร้านแผ่นเสียงไวนิล หูฟัง โซน Toys Land ของสะสม รวมถึงร้านชาบูโลคอลและร้านนวดไทยราคากันเอง',
+        cozyTip: 'ชวนแฟนไปเดินเลือกฟิล์มถ่ายรูปด้วยกัน หรือลองฟังแผ่นเสียงที่ชั้นบน แล้วค่อยแวะนวดเท้าพักขาก่อนไปต่อมื้อเย็น',
+        signatureMenus: [
+          { name: 'เดินชมโซนกล้องฟิล์ม & แผ่นเสียง', price: 'ฟรี' },
+          { name: 'Toys Land ของสะสม & กาชาปอง', price: '100 - 450฿' },
+          { name: 'ร้านอาหาร & ชาบูโลคอล', price: '120 - 350฿' },
+          { name: 'นวดเท้าผ่อนคลาย 1 ชม.', price: '250 - 350฿' }
+        ],
+        amenities: ['เข้าฟรี', 'ติด MRT ทางออก 1', 'โซนกล้องฟิล์ม/ไวนิล', 'แอร์เย็นสบาย']
+      },
+      {
+        id: 'g-tower-plaza-stroll',
+        kind: 'stroll',
+        pinNumber: '★3',
+        name: 'จี ทาวเวอร์ & ลานแกรนด์ พระราม 9 (G Tower)',
+        thaiSubtitle: 'ทางออก 2 เชื่อมเซ็นทรัล พระราม 9 · ลานตึกตัว G',
+        badge: 'ถ่ายรูปแสงเย็น · แลนด์มาร์ก',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'nature'],
+        lat: 13.75722,
+        lng: 100.56583,
+        walkMins: 2,
+        walkMeters: 130,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินเชื่อมเข้าชั้น B ตึก G Tower แล้วขึ้นบันไดเลื่อนออกลานด้านหน้า',
+        rating: 4.2,
+        reviewCount: '1,300+',
+        hours: 'ลานด้านนอกเปิดตลอดวัน (ร้านค้า 07:00 - 21:00 น.)',
+        priceRange: 'เข้าฟรี',
+        minPrice: 0,
+        address: '9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '02-123-1111',
+        photo: 'https://res.cloudinary.com/dv6zo1qh3/image/upload/v1642483838/office-production/g_tower_29913721df.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29e8d23e783e5:0xf51ce6427b7918fc?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'แลนด์มาร์กตึกรูปตัว G สุดโดดเด่น ลานด้านหน้ากว้าง ลมพัดเย็นสบายช่วง 5-6 โมงเย็น แสงทไวไลท์สะท้อนกระจกตึกถ่ายรูปคู่สวยมาก',
+        fullReview: 'อาคารสำนักงานดีไซน์รูปตัว G ที่เป็นสัญลักษณ์ของย่านพระราม 9 ลานด้านหน้ากว้างและลมพัดเย็นสบายในช่วงเย็น มีมุมถ่ายรูปคู่กับสถาปัตยกรรมเมืองใหญ่ยามฟ้าสีพาสเทล พร้อมคาเฟ่ชั้น G และฟู้ดคอร์ทชั้น B ครบครัน',
+        cozyTip: 'มาช่วง 17:30 - 18:30 น. ฟ้ากำลังสีพาสเทล ถ่ายรูปกับตึกตัว G ด้านหลังจะได้มู้ดเมืองใหญ่โรแมนติกมาก',
+        signatureMenus: [
+          { name: 'เดินเล่น & ถ่ายรูปแสงเย็นลานหน้าตึก', price: 'ฟรี' },
+          { name: 'คาเฟ่ชั้น G (1:2 Coffee / Minute)', price: '55 - 100฿' },
+          { name: 'ฟู้ดคอร์ทชั้น B', price: '60 - 100฿' }
+        ],
+        amenities: ['เข้าฟรี', 'เชื่อม MRT ทางออก 2', 'ลานลมโกรก', 'มุมถ่ายรูปเมือง']
+      },
+      {
+        id: 'esplanade-ratchada-stroll',
+        kind: 'stroll',
+        pinNumber: '★4',
+        name: 'เอสพละนาด รัชดาภิเษก (Esplanade Ratchadaphisek)',
+        thaiSubtitle: 'MRT ศูนย์วัฒนธรรมฯ ทางออก 3 (ถัดจากพระราม 9 แค่ 1 สถานี)',
+        badge: 'ต่อ MRT 1 สถานี · เดทโบว์ลิ่ง',
+        badgeType: 'date',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.76595,
+        lng: 100.56920,
+        walkMins: 6,
+        walkMeters: 950,
+        walkNote: 'นั่ง MRT จากพระราม 9 ไป 1 สถานี (2 นาที) ลงศูนย์วัฒนธรรมฯ ออกทางออก 3 เดินเข้าห้างได้เลย',
+        rating: 4.3,
+        reviewCount: '2,300+',
+        hours: 'ทุกวัน 10:00 - 22:00 น.',
+        priceRange: 'เข้าฟรี (ดูหนัง/โบว์ลิ่ง 160 - 350฿)',
+        minPrice: 0,
+        address: '99 ถ.รัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
+        phone: '02-078-9988',
+        photo: 'https://img.wongnai.com/p/1920x0/2016/07/04/cf907367e5c743d6b178cbbdd70c578c.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f383f8e9e7d:0xdfb01ae832f6f9e1?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ต่อ MRT แค่ 1 สถานีก็ถึงจุดเดทสุดคลาสสิก มีโรงหนัง โบว์ลิ่ง Blu-O คาราโอเกะ และลานไฟประดับหน้าห้างช่วงปีใหม่',
+        fullReview: 'ศูนย์การค้าสายบันเทิงที่อยู่ถัดจาก MRT พระราม 9 เพียง 1 สถานี ครบทั้งโรงภาพยนตร์ Esplanade Cineplex ลานโบว์ลิ่งและคาราโอเกะ Blu-O และร้านอาหารญี่ปุ่นมากมาย เหมาะกับเดทเย็นที่อยากหากิจกรรมสนุกๆ ทำด้วยกัน',
+        cozyTip: 'ชวนแฟนโยนโบว์ลิ่งขำๆ ที่ Blu-O ช่วงเย็น แล้วเดินทะลุไปหาของกินต่อที่จ๊อดแฟร์ รัชดา ซึ่งอยู่ถัดไปนิดเดียว',
+        signatureMenus: [
+          { name: 'เดินชมลานไฟประดับหน้าห้าง', price: 'ฟรี' },
+          { name: 'โยนโบว์ลิ่ง & คาราโอเกะ Blu-O', price: '160 - 350฿' },
+          { name: 'ดูหนัง Esplanade Cineplex', price: '180 - 280฿' }
+        ],
+        amenities: ['ต่อ MRT 1 สถานี', 'โบว์ลิ่ง & คาราโอเกะ', 'โรงหนัง', 'ร้านอาหารเยอะ']
+      },
+      {
+        id: 'jodd-fairs-ratchada-stroll',
+        kind: 'stroll',
+        pinNumber: '★5',
+        name: 'จ๊อดแฟร์ รัชดา (Jodd Fairs Ratchada)',
+        thaiSubtitle: 'ข้างบิ๊กซี รัชดา (MRT ศูนย์วัฒนธรรมฯ ทางออก 4)',
+        badge: 'อัปเดตใหม่ · ไนท์มาร์เก็ต',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.76765,
+        lng: 100.57120,
+        walkMins: 8,
+        walkMeters: 1200,
+        walkNote: 'นั่ง MRT จากพระราม 9 ไป 1 สถานีลงศูนย์วัฒนธรรมฯ ออกทางออก 4 เดินผ่านบิ๊กซี รัชดา ประมาณ 3 นาที',
+        rating: 4.2,
+        reviewCount: '17,300+',
+        hours: 'ทุกวัน 17:00 - 01:00 น.',
+        priceRange: 'เข้าฟรี (สตรีทฟู้ด 60 - 350฿)',
+        minPrice: 0,
+        address: '129 ถ.รัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
+        phone: '092-713-5599',
+        photo: 'https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/iql8r8fkfzdsa44fxfix.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29fb274407d93:0x2aba451897c0b5f?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'อัปเดตล่าสุด! จ๊อดแฟร์หลังพระราม 9 เดิมปิดแล้วตั้งแต่ต้นปี 2025 ย้ายมาเปิดใหม่ที่รัชดา (1 สถานีจากพระราม 9) ไฟราวสวย ดนตรีสดเพราะ',
+        fullReview: 'ตลาดนัดกลางคืนสุดฮิตที่ย้ายจากโลเคชันเดิมหลังเซ็นทรัลพระราม 9 มาเปิดใหม่ยิ่งใหญ่กว่าเดิมข้างบิ๊กซี รัชดา เดินทางง่ายจาก MRT พระราม 9 แค่ 1 สถานี บรรยากาศเต็มไปด้วยไฟราวอบอุ่น ดนตรีสด และสตรีทฟู้ดเจ้าดังครบ',
+        cozyTip: 'มาช่วง 18:30 - 19:30 น. อากาศเริ่มเย็น ไฟราวเปิดครบทั้งตลาด ซื้อของกินมานั่งฟังดนตรีสดกับแฟนคือฟินรับลมหนาวสุดๆ',
+        signatureMenus: [
+          { name: 'เข้าเดินเล่น & ฟังดนตรีสด', price: 'ฟรี' },
+          { name: 'เล้งแซ่บภูเขาไฟ (Volcano Ribs)', price: '180 - 350฿' },
+          { name: 'ไอติมมะพร้าวอ่อน', price: '89฿' },
+          { name: 'ผัดซีอิ๊วทะเล & สตรีทฟู้ด', price: '80฿' }
+        ],
+        amenities: ['เข้าฟรี', 'ต่อ MRT 1 สถานี', 'ดนตรีสด & ไฟราว', 'เปิดถึงตี 1']
+      },
+      {
+        id: 'the-street-ratchada-stroll',
+        kind: 'stroll',
+        pinNumber: '★6',
+        name: 'เดอะ สตรีท รัชดา (The Street Ratchada)',
+        thaiSubtitle: 'MRT ศูนย์วัฒนธรรมฯ ทางออก 4 (เดินต่อจากจ๊อดแฟร์ได้)',
+        badge: 'เปิด 24 ชม. · นั่งชิลล์ดึก',
+        badgeType: 'festive',
+        tags: ['free', 'lights', 'hangout'],
+        lat: 13.76944,
+        lng: 100.57258,
+        walkMins: 10,
+        walkMeters: 1450,
+        walkNote: 'นั่ง MRT 1 สถานีลงศูนย์วัฒนธรรมฯ ทางออก 4 เดินเลียบถนนรัชดาฯ ผ่านบิ๊กซีและจ๊อดแฟร์มาอีกประมาณ 5 นาที',
+        rating: 4.4,
+        reviewCount: '10,600+',
+        hours: 'เปิดบริการ 24 ชั่วโมง',
+        priceRange: 'เข้าฟรี (ของกิน 80 - 350฿)',
+        minPrice: 0,
+        address: '139 ถ.รัชดาภิเษก แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
+        phone: '02-232-1999',
+        photo: 'https://www.thestreet.co.th/upload/blogs/66/Blogs1641271961-COVER%20DEC%203.2-01.png',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f182ffdb209:0xb0e50b499216c2d7?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คอมมูนิตี้มอลล์สายดึกเปิด 24 ชม. ลานหน้าห้างมีไฟประดับและตลาดกลางคืน เหมาะสำหรับคู่รักที่อยากนั่งคุยจิบเครื่องดื่มต่อหลังเที่ยงคืน',
+        fullReview: 'ห้างคอมมูนิตี้มอลล์ขวัญใจสายนอนดึกที่เปิด 24 ชั่วโมง ลานด้านหน้ากว้างขวางตกแต่งไฟประดับสวยงามช่วงปีใหม่ มีทั้งร้านอาหาร คาเฟ่เปิดดึก และซูเปอร์มาร์เก็ต สามารถเดินต่อจากจ๊อดแฟร์ รัชดา มาพักตากแอร์ต่อได้เลย',
+        cozyTip: 'ถ้าเดินจ๊อดแฟร์แล้วยังไม่อยากกลับ แวะเดินต่อมาอีก 3 นาทีเพื่อหาขนมหวานหรือนั่งชิลล์ตากแอร์ต่อที่นี่ได้เลย',
+        signatureMenus: [
+          { name: 'เดินชมลานไฟประดับหน้าห้าง', price: 'ฟรี' },
+          { name: 'ร้านอาหาร & คาเฟ่เปิดดึก 24 ชม.', price: '80 - 300฿' },
+          { name: 'ตลาดนัดลานหน้าห้างช่วงค่ำ', price: '60 - 200฿' }
+        ],
+        amenities: ['เข้าฟรี', 'เปิด 24 ชั่วโมง', 'ต่อ MRT 1 สถานี', 'ร้านอาหารดึกเพียบ']
+      }
+    ];
+
+    const RAMA9_CAFE_LIST = [
+      {
+        id: 'beans-rama9',
+        pinNumber: 1,
+        name: 'BEANS Coffee Roaster Central Rama 9',
+        thaiSubtitle: 'เซ็นทรัล พระราม 9 · เชื่อม MRT ทางออก 2',
+        badge: 'คะแนนสูงสุด 4.9★ · กาแฟดี',
+        badgeType: 'date',
+        tags: ['mall', 'cozy-date', 'weekend'],
+        lat: 13.75875,
+        lng: 100.56630,
+        walkMins: 2,
+        walkMeters: 140,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เข้าอุโมงค์เชื่อมเข้าเซ็นทรัล พระราม 9 เดินขึ้นไปโซนร้านกาแฟเพียง 2 นาที',
+        rating: 4.9,
+        reviewCount: '14',
+        hours: 'จ.-ศ. 08:30 - 21:30 | ส.-อา. 10:00 - 21:30 น.',
+        priceRange: '90 - 180฿',
+        minPrice: 90,
+        address: 'Central Rama 9, 9/9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '064-586-1253',
+        photo: 'https://dineout.grab.com/_next/image?url=%2Fapi%2Fimage-proxy%3Furl%3Dhttps%253A%252F%252Fhuawei-food-cms.grab.com%252Fcompressed_webp%252Fmerchants%252F3-C7VGRYW1R3NZUA%252Fphotoexhibitiondetail%252F707f82f3d0534637bf95602343cf92a6_1789110087808705068.webp&w=3840&q=75',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29fda32ab69a5:0x38422a826448c3c?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'โรงคั่วกาแฟสเปเชียลตี้สุดเนี้ยบในเซ็นทรัล พระราม 9 เมล็ดกาแฟคัดคุณภาพดีมาก และ Pain au Chocolat หอมเนยละมุนจนได้รีวิว 4.9★',
+        fullReview: 'สาขาในเซ็นทรัล พระราม 9 ของโรงคั่วกาแฟสเปเชียลตี้ชื่อดังที่คัดเมล็ดคั่วเองอย่างพิถีพิถัน ไฮไลท์นอกจากกาแฟหอมนุ่มคือเพสตรี้ Pain au Chocolat ที่อบกรอบนอกนุ่มใน หอมเนยสดละมุนมาก',
+        cozyTip: 'สั่ง Pain au Chocolat อุ่นร้อนมาแบ่งกันกินคู่กับลาเต้เย็น บรรยากาศร้านคลีนๆ นั่งคุยกันได้เพลินมาก',
+        signatureMenus: [
+          { name: 'Pain au Chocolat เนยหอมกรอบ', price: '110฿' },
+          { name: 'House Blend Iced Latte', price: '110฿' },
+          { name: 'Specialty Single Origin', price: '140 - 180฿' }
+        ],
+        amenities: ['เชื่อม MRT', 'Specialty Coffee', 'เพสตรี้อบสด', 'เปิดเสาร์-อาทิตย์']
+      },
+      {
+        id: 'seven-suns-rama9',
+        pinNumber: 2,
+        name: 'Seven Suns (Central Rama 9)',
+        thaiSubtitle: 'ชั้น G เซ็นทรัล พระราม 9',
+        badge: 'มัทฉะมินิมอล · ขาวคลีน',
+        badgeType: 'date',
+        tags: ['mall', 'cozy-date', 'weekend'],
+        lat: 13.75842,
+        lng: 100.56590,
+        walkMins: 2,
+        walkMeters: 130,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เข้าห้างแล้วขึ้นบันไดเลื่อนมาชั้น G จะเห็นบาร์สีขาวสว่างเด่นชัด',
+        rating: 4.8,
+        reviewCount: '165',
+        hours: 'ทุกวัน 10:45 - 21:30 น.',
+        priceRange: '120 - 180฿',
+        minPrice: 120,
+        address: 'ชั้น G Central Rama 9, 9/9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '065-642-8893',
+        photo: 'https://img.wongnai.com/p/400x0/2023/04/21/a01f7bf39a564db6b19760b8291f2592.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f246294b045:0x823ae04c2b0438d?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'บาร์มัทฉะโทนขาวพาสเทลมินิมอลสุดน่ารักกลางชั้น G ชงสดถ้วยต่อถ้วย กลิ่นมัทฉะแท้หอมนุ่มไม่ฝาด มีนมโอ๊ตและนมอัลมอนด์ให้เลือก',
+        fullReview: 'สวรรค์ของสายมัทฉะและโฮจิฉะ ตกแต่งโทนขาวมินิมอลสะอาดตาน่ารักมาก ชงมัทฉะเกรดพรีเมียมสดใหม่แก้วต่อแก้ว สามารถเลือกปรับระดับความหวานและเปลี่ยนเป็นนมโอ๊ตหรือนมอัลมอนด์ได้',
+        cozyTip: 'ถ้าแฟนเป็นสายมัทฉะต้องไม่พลาดแก้ว Signature Matcha หวานน้อย ถ่ายรูปคู่กับบาร์สีขาวของร้านขึ้นกล้องมาก',
+        signatureMenus: [
+          { name: 'Signature Matcha Latte', price: '135฿' },
+          { name: 'Hojicha Oat Milk', price: '145฿' },
+          { name: 'Yuzu Matcha สดชื่น', price: '150฿' }
+        ],
+        amenities: ['เชื่อม MRT', 'บาร์มัทฉะแท้', 'มีนมโอ๊ต/อัลมอนด์', 'โทนขาวมินิมอล']
+      },
+      {
+        id: 'bearhouse-rama9',
+        pinNumber: 3,
+        name: 'Bearhouse (Central Rama 9) Floor 3',
+        thaiSubtitle: 'ชั้น 3 เซ็นทรัล พระราม 9',
+        badge: 'ไข่มุกโมจิสด · 4.9★',
+        badgeType: 'mall',
+        tags: ['mall', 'cozy-date', 'weekend', 'budget'],
+        lat: 13.75888,
+        lng: 100.56575,
+        walkMins: 3,
+        walkMeters: 160,
+        walkNote: 'เข้าเซ็นทรัล พระราม 9 จาก MRT ทางออก 2 แล้วขึ้นบันไดเลื่อนมาที่ชั้น 3',
+        rating: 4.9,
+        reviewCount: '703',
+        hours: 'ทุกวัน 10:00 - 22:00 น.',
+        priceRange: '95 - 160฿',
+        minPrice: 95,
+        address: 'ชั้น 3 Central Rama 9, 9/9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '065-149-9144',
+        photo: 'https://img.wongnai.com/p/1920x0/2020/04/22/cc502908e69844d39c730df4d65c4c51.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f5faeeed6f1:0x938db3d0a482adf9?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ร้านชานมไข่มุกโมจิเจ้าดังที่สาขานี้รีวิวแน่นถึง 700+ คะแนน 4.9 ดาว ไข่มุกโมจิทำสดเคี้ยวหนึบ และชาองุ่นปั่นครีมชีสสดชื่นมาก',
+        fullReview: 'ร้านชานมไข่มุกโมจิสุดฮิตที่ปั้นไข่มุกสดจากข้าวไทยจนได้เนื้อนุ่มหนึบหอมละมุน นอกจากชานมเผือกโมจิและชานมอัสสัมแล้ว เมนูชาองุ่นปั่นครีมชีสก็สดชื่นถูกใจสายหวานสุดๆ',
+        cozyTip: 'แวะซื้อคนละแก้วก่อนเดินเล่นหรือเข้าโรงหนัง เมนูชาองุ่นปั่นครีมชีสหวาน 50% กำลังพอดีเลย',
+        signatureMenus: [
+          { name: 'ชานมไข่มุกโมจิสด', price: '105฿' },
+          { name: 'Taro Mochi Milk Tea', price: '125฿' },
+          { name: 'ชาองุ่นปั่นครีมชีส (Grape Frappe)', price: '140฿' }
+        ],
+        amenities: ['เชื่อม MRT', 'ไข่มุกโมจิทำสด', 'รีวิว 4.9★ (700+)', 'เปิดถึง 4 ทุ่ม']
+      },
+      {
+        id: 'pacamara-rama9',
+        pinNumber: 4,
+        name: 'Pacamara Coffee Roasters Central Rama 9',
+        thaiSubtitle: 'เซ็นทรัล พระราม 9',
+        badge: 'Specialty Bar · ขาวคลีน',
+        badgeType: 'mall',
+        tags: ['mall', 'cozy-date', 'weekend', 'budget'],
+        lat: 13.75830,
+        lng: 100.56635,
+        walkMins: 3,
+        walkMeters: 150,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินเข้าเซ็นทรัล พระราม 9 ใช้เวลาเดินประมาณ 3 นาที',
+        rating: 4.3,
+        reviewCount: '46',
+        hours: 'ทุกวัน 10:00 - 21:30 น.',
+        priceRange: '95 - 180฿',
+        minPrice: 95,
+        address: 'Central Rama 9, 9/9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '086-334-2184',
+        photo: 'https://pacamaracoffee.com/sites/default/files/2023-07/rama2.png',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29ff8a3160d13:0xed264b43965f6249?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'บาร์กาแฟสีขาวสะอาดตาพร้อมเครื่องชงระดับโปร Slayer และ Kalita Dripper เมล็ดคั่วสดหอมกรุ่น มีมุมโต๊ะนั่งคุยกันสบายๆ กลางห้าง',
+        fullReview: 'โรงคั่วกาแฟคุณภาพที่ตกแต่งสาขานี้ด้วยโทนสีขาวมินิมอลคลีนตา จัดเต็มอุปกรณ์ระดับโปรทั้งเครื่อง Slayer, EK43 และบาร์ดริป Kalita เหมาะทั้งคอกาแฟตัวจริงและสายนั่งชิลล์',
+        cozyTip: 'ถ้าแฟนดื่มกาแฟจริงจัง แนะนำลองสั่งดริปจากเมล็ด Seasonal ส่วนอีกแก้วสั่ง Dirty มาจิบสลับกัน',
+        signatureMenus: [
+          { name: 'Signature Iced Latte', price: '105฿' },
+          { name: 'Dirty Coffee นุ่มละมุน', price: '125฿' },
+          { name: 'Filter Drip (Kalita)', price: '140 - 180฿' }
+        ],
+        amenities: ['เชื่อม MRT', 'เครื่องชง Slayer', 'บาร์ดริป Kalita', 'ที่นั่งสบาย']
+      },
+      {
+        id: '1to2-gtower',
+        pinNumber: 5,
+        name: '1:2 Coffee - G Tower',
+        thaiSubtitle: 'ตึก G Tower · ติด MRT ทางออก 2',
+        badge: 'ราคาน่ารัก · ลอฟท์สีขาว',
+        badgeType: 'local',
+        tags: ['mall', 'budget', 'cozy-date', 'weekend'],
+        lat: 13.75735,
+        lng: 100.56605,
+        walkMins: 2,
+        walkMeters: 140,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินเชื่อมเข้าตึก G Tower ประมาณ 2 นาที',
+        rating: 4.2,
+        reviewCount: '71',
+        hours: 'ทุกวัน 07:00 - 16:00 น.',
+        priceRange: '55 - 100฿',
+        minPrice: 55,
+        address: 'G Tower, 9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '080-293-0646',
+        photo: 'https://img.wongnai.com/p/1920x0/2025/03/27/a251dd334eea4a34ae67c94bd38d515d.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f0013894171:0x5f7127013c994320?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่แบรนด์ดังจากเชียงรายในตึก G Tower สไตล์ลอฟท์สีขาวโปร่งสบาย เปิดเพลงแจ๊สคลอเบาๆ เครื่องดื่มดีเกินราคาเริ่มแค่ 55-60฿',
+        fullReview: 'คาเฟ่กว้างขวางตกแต่งสไตล์ลอฟท์สีขาวโปร่งสบายในตึก G Tower เปิดเพลงแจ๊สคลอบรรยากาศชิลล์มาก คุณภาพกาแฟและชาไทยเกินราคาไปไกล เริ่มต้นเพียง 55-60 บาท เหมาะกับเดทช่วงเช้า-บ่าย',
+        cozyTip: 'เหมาะมากสำหรับเดทช่วงสายวันเสาร์-อาทิตย์ คนจะไม่แน่นเท่าวันทำงาน นั่งฟังเพลงแจ๊สจิบกาแฟได้ชิลล์สุดๆ',
+        signatureMenus: [
+          { name: 'ชาไทยเย็นหอมเข้ม', price: '60฿' },
+          { name: 'Iced Americano คั่วกลาง', price: '55฿' },
+          { name: 'Matcha Latte / Cocoa Mint', price: '75 - 90฿' }
+        ],
+        amenities: ['ราคาน่ารัก <100฿', 'ลอฟท์สีขาวโปร่ง', 'เปิดเพลงแจ๊ส', 'เปิดเสาร์-อาทิตย์']
+      },
+      {
+        id: 'minute-coffee-gtower',
+        pinNumber: 6,
+        name: 'Minute Coffee G Tower Rama9',
+        thaiSubtitle: 'ตึก G Tower พระราม 9',
+        badge: 'ร้าน Local · กาแฟส้มสด',
+        badgeType: 'local',
+        tags: ['local', 'budget', 'weekend'],
+        lat: 13.75705,
+        lng: 100.56565,
+        walkMins: 2,
+        walkMeters: 150,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินเชื่อมเข้าตึก G Tower เพียง 2 นาที',
+        rating: 4.7,
+        reviewCount: '50',
+        hours: 'จ.-ศ. 07:00 - 15:00 | ส. 08:00 - 16:00 น. (ปิดวันอาทิตย์)',
+        priceRange: '55 - 95฿',
+        minPrice: 55,
+        address: 'G Tower, 9 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '064-691-7989',
+        photo: 'https://res.cloudinary.com/dv6zo1qh3/image/upload/v1642483838/office-production/g_tower_29913721df.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f408400047f:0x4f328141713df9e9?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ร้านกาแฟโลคอลขวัญใจชาวตึก G Tower รีวิวสูงถึง 4.7★ เด่นเรื่องกาแฟส้มคั้นสดแท้ๆ และชาไทยราคามิตรภาพมาก',
+        fullReview: 'ร้านกาแฟโลคอลเล็กๆ ที่ลูกค้าประจำติดใจจนได้คะแนนรีวิวสูงถึง 4.7 ดาว จุดเด่นคือกาแฟส้มที่ใช้น้ำส้มคั้นสดแท้ๆ รสชาติสดชื่นลงตัวมาก แถมชาไทยและลาเต้ก็ราคาเริ่มต้นไม่ถึงร้อย',
+        cozyTip: 'ร้านเปิดวันเสาร์ด้วย (08:00 - 16:00) แวะซื้อกาแฟส้มสดถือเดินเล่นลานหน้าตึก G Tower รับลมตอนเช้าคือน่ารักมาก',
+        signatureMenus: [
+          { name: 'กาแฟส้มคั้นสด (Orange Coffee)', price: '75฿' },
+          { name: 'ชาไทยเย็น', price: '60฿' },
+          { name: 'Iced Latte คั่วกลาง', price: '65฿' }
+        ],
+        amenities: ['ร้าน Local', 'น้ำส้มคั้นสดแท้', 'ราคาน่ารัก <100฿', 'เปิดวันเสาร์']
+      },
+      {
+        id: 'lonelydaybkk',
+        pinNumber: 7,
+        name: 'Lonelydaybkk',
+        thaiSubtitle: 'ชั้น G The 9th Towers ประตู B · เดิน 5 นาที',
+        badge: 'Hidden Gem · 4.8★',
+        badgeType: 'local',
+        tags: ['local', 'cozy-date', 'budget'],
+        lat: 13.75710,
+        lng: 100.56735,
+        walkMins: 5,
+        walkMeters: 350,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินทะลุลานหลัง G Tower มาที่อาคาร The 9th Towers ประตู B ใช้เวลาประมาณ 5 นาที',
+        rating: 4.8,
+        reviewCount: '73',
+        hours: 'จ.-ศ. 08:00 - 16:16 น. (ปิดเสาร์-อาทิตย์)',
+        priceRange: '75 - 140฿',
+        minPrice: 75,
+        address: 'ชั้น G อาคารเดอะ ไนน์ ทาวเวอร์ส (ประตู B) ถ.พระราม 9 แขวงห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '085-565-5662',
+        photo: 'https://www.bkkmenu.com/files/2018/06/Lonelyday-6.jpg',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f2a818b1c31:0xdccd56ecbbd73320?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'ร้านกาแฟลับขวัญใจคอกาแฟย่านพระราม 9 ซ่อนตัวอยู่ชั้น G The 9th Towers เด่นเมนู Shakilato และเมล็ด Honduras พกแก้วมาลด 5฿',
+        fullReview: 'คาเฟ่ Specialty ไซส์กะทัดรัดที่ซ่อนตัวอยู่หน้าประตู B อาคาร The 9th Towers โดดเด่นด้วยเมนูซิกเนเจอร์ Shakilato กาแฟเขย่าฟองนุ่มละมุน, Matcha Lemon Fizz สดชื่น และเมล็ด Single Origin Honduras ที่หาดื่มยาก แถมพกแก้วมาเองลด 5 บาทด้วย',
+        cozyTip: 'ร้านเปิดเฉพาะจันทร์-ศุกร์ ปิดเวลาเก๋ๆ 16:16 น. เหมาะมากสำหรับวันลาพักร้อนหรือเดทมื้อกลางวันกับแฟน',
+        signatureMenus: [
+          { name: 'Shakilato กาแฟเขย่าฟองนุ่ม', price: '95฿' },
+          { name: 'Matcha Lemon Fizz', price: '105฿' },
+          { name: 'Single Origin Honduras', price: '120 - 140฿' }
+        ],
+        amenities: ['Hidden Gem', 'พกแก้วมาลด 5฿', 'เมล็ด Single Origin', 'รีวิว 4.8★']
+      },
+      {
+        id: 'remory-cafe-rama9',
+        pinNumber: 8,
+        name: 'Remory Cafe and Hangout Space',
+        thaiSubtitle: 'ชั้น 2 เหนือ 7-Eleven คอนโด Ideo Rama 9-Asoke',
+        badge: 'คาเฟ่ลับอบอุ่น · มีบอร์ดเกม',
+        badgeType: 'date',
+        tags: ['local', 'cozy-date', 'weekend', 'budget'],
+        lat: 13.75645,
+        lng: 100.56810,
+        walkMins: 6,
+        walkMeters: 450,
+        walkNote: 'ออก MRT พระราม 9 ทางออก 2 เดินเลียบถนนพระราม 9 ผ่าน G Tower มุ่งหน้าแยกพระราม 9-อโศก ประมาณ 6 นาที ขึ้นบันไดชั้น 2 เหนือ 7-Eleven',
+        rating: 4.6,
+        reviewCount: '79',
+        hours: 'จ.-ศ. 09:00 - 18:00 | ส.-อา. 10:00 - 19:00 น.',
+        priceRange: '90 - 220฿',
+        minPrice: 90,
+        address: 'ชั้น 2 อาคาร Ideo Rama 9-Asoke ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพมหานคร 10310',
+        phone: '098-526-9669',
+        photo: 'https://www.lemon8-app.com/seo/image?item_id=7479476640796639745&index=0&sign=49418d74049a823e2ef245cc909f9149',
+        mapUrl: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x30e29f01abd447f3:0xe46892abe73fdce4?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
+        shortReview: 'คาเฟ่ลับโทนเหลืองอบอุ่นตัดไม้สุดโฮมมี่ ซ่อนตัวอยู่ชั้น 2 เหนือเซเว่น แต่งธีมคริสต์มาสน่ารัก มีอาหารจานเดียวและบอร์ดเกมให้เล่นเพียบ',
+        fullReview: 'คาเฟ่และพื้นที่แฮงเอาท์โทนเหลืองครีมและเฟอร์นิเจอร์ไม้แสนอบอุ่น ซ่อนตัวอยู่ชั้น 2 เหนือ 7-Eleven ช่วงเทศกาลแต่งธีมคริสต์มาสและปีใหม่น่ารักมาก มีทั้งเครื่องดื่มมัทฉะ อาหารจานเดียวอย่างข้าวแกงเขียวหวาน 169฿ Free Wi-Fi และคลังบอร์ดเกมให้เล่นด้วยกันแบบเพลินๆ',
+        cozyTip: 'ชวนแฟนมานั่งเล่นบอร์ดเกมสัก 1-2 เกมพร้อมสั่งมัทฉะและอาหารทานเล่น เป็นเดทบ่ายที่อบอุ่นและเป็นส่วนตัวสุดๆ',
+        signatureMenus: [
+          { name: 'Matcha Latte หอมละมุน', price: '105฿' },
+          { name: 'ข้าวแกงเขียวหวานโฮมเมด', price: '169฿' },
+          { name: 'โซนบอร์ดเกม & Hangout', price: 'สั่งเครื่องดื่มนั่งเล่นได้' }
+        ],
+        amenities: ['คาเฟ่ลับโฮมมี่', 'มีบอร์ดเกมเพียบ', 'Free Wi-Fi', 'เปิดเสาร์-อาทิตย์']
+      }
+    ];
+
+    const STATION_DATA = {
+      BL20: {
+        code: 'BL20',
+        nameTh: 'พระราม 9',
+        shortTitle: 'MRT พระราม 9',
+        headerSubtitle: 'เริ่มเดินจาก MRT พระราม 9 (BL20)',
+        heroDescription: 'รวม 8 คาเฟ่น่านั่ง และ 6 พิกัดเดินเล่นรับบรรยากาศปีใหม่ 2027 รอบเซ็นทรัล พระราม 9, G Tower, ฟอร์จูนทาวน์ และต่อ MRT ไปจ๊อดแฟร์ รัชดา กดสลับโหมด ปักหมุดแผนที่ และกดหัวใจจัดแพลนเดทส่งให้แฟนได้เลย',
+        origin: RAMA9_ORIGIN,
+        cafes: RAMA9_CAFE_LIST,
+        strolls: RAMA9_STROLL_LIST
+      },
+      BL26: {
+        code: 'BL26',
+        nameTh: 'สีลม',
+        shortTitle: 'MRT สีลม',
+        headerSubtitle: 'เริ่มเดินจาก MRT สีลม (BL26)',
+        heroDescription: 'รวม 14 คาเฟ่น่านั่ง และ 9 พิกัดเดินเล่นรับบรรยากาศส่งท้ายปีเก่าต้อนรับปีใหม่ 2027 (รวมพาร์ค สีลม สวนลอยฟ้าดุสิตอรุณ สะพานเขียว และอีกเพียบ) กดสลับโหมด ปักหมุดแผนที่ และกดหัวใจจัดแพลนเดทส่งให้แฟนได้เลย',
+        origin: { ...ORIGIN_MRT, shortName: 'MRT สีลม' },
+        cafes: CAFE_LIST,
+        strolls: STROLL_LIST
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+
+    const STORAGE_KEY = 'mrt_cozy_date_favorites_v2';
+
+    function loadSavedFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('silom_cafe_date_favorites_v1');
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    function persistFavorites(favSet) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favSet)));
+      } catch (err) {
+        // Ignore storage restrictions in sandboxed environments
+      }
+    }
+
+    const appState = {
+      activeStation: 'BL20',
+      showAllStationsGrid: false,
+      activeMode: 'both',
+      activeCategory: 'all',
+      sortBy: 'walk',
+      searchQuery: '',
+      selectedCafeId: null,
+      favorites: loadSavedFavorites(),
+      mapStyle: 'street',
+      toastTimer: null
+    };
+
+    function getCurrentStationData() {
+      return STATION_DATA[appState.activeStation] || STATION_DATA.BL20;
+    }
+
+    function getCurrentOrigin() {
+      return getCurrentStationData().origin;
+    }
+
+    function getAllPlaces() {
+      const station = getCurrentStationData();
+      return [
+        ...station.cafes.map((c) => ({ ...c, kind: 'cafe', stationCode: station.code, stationName: station.shortTitle })),
+        ...station.strolls.map((s) => ({ ...s, kind: 'stroll', stationCode: station.code, stationName: station.shortTitle }))
+      ];
+    }
+
+    function getAllPlacesAcrossStations() {
+      return Object.values(STATION_DATA).flatMap((station) => [
+        ...station.cafes.map((c) => ({ ...c, kind: 'cafe', stationCode: station.code, stationName: station.shortTitle })),
+        ...station.strolls.map((s) => ({ ...s, kind: 'stroll', stationCode: station.code, stationName: station.shortTitle }))
+      ]);
+    }
+
+    function getActiveSourceList() {
+      const station = getCurrentStationData();
+      if (appState.activeMode === 'stroll') {
+        return station.strolls.map((s) => ({ ...s, kind: 'stroll', stationCode: station.code, stationName: station.shortTitle }));
+      }
+      if (appState.activeMode === 'cafe') {
+        return station.cafes.map((c) => ({ ...c, kind: 'cafe', stationCode: station.code, stationName: station.shortTitle }));
+      }
+      return getAllPlaces();
+    }
+
+    function getActiveFilterOptions() {
+      if (appState.activeMode === 'stroll') return STROLL_FILTER_OPTIONS;
+      if (appState.activeMode === 'cafe') return CAFE_FILTER_OPTIONS;
+      return getBothFilterOptions();
+    }
+
+    // Map references
+    let mapInstance = null;
+    let currentTileLayer = null;
+    let markersLayer = null;
+    let routeLineLayer = null;
+    const cafeMarkerMap = new Map();
+
+    // =========================================================================
+    // 3. PURE HELPERS (Filtering, Sorting, Safe Fallback Image)
+    // =========================================================================
+
+    function getFilteredCafes() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      const sourceList = getActiveSourceList();
+
+      const filtered = sourceList.filter((cafe) => {
+        let matchesCategory = false;
+        if (appState.activeCategory === 'all') {
+          matchesCategory = true;
+        } else if (appState.activeCategory === 'stroll-only') {
+          matchesCategory = cafe.kind === 'stroll';
+        } else if (appState.activeCategory === 'cafe-only') {
+          matchesCategory = cafe.kind === 'cafe';
+        } else {
+          matchesCategory = cafe.tags.includes(appState.activeCategory);
+        }
+
+        if (!matchesCategory) return false;
+        if (!q) return true;
+
+        const searchableText = [
+          cafe.name,
+          cafe.thaiSubtitle,
+          cafe.badge,
+          cafe.shortReview,
+          cafe.fullReview,
+          cafe.cozyTip,
+          ...cafe.signatureMenus.map((m) => m.name),
+          ...cafe.amenities
+        ].join(' ').toLowerCase();
+
+        return searchableText.includes(q);
+      });
+
+      return filtered.sort((a, b) => {
+        if (appState.sortBy === 'rating') {
+          return b.rating - a.rating || a.walkMins - b.walkMins;
+        }
+        if (appState.sortBy === 'price') {
+          return a.minPrice - b.minPrice || a.walkMins - b.walkMins;
+        }
+        return a.walkMins - b.walkMins || a.walkMeters - b.walkMeters;
+      });
+    }
+
+    function buildWalkingDirectionsUrl(cafe) {
+      const origin = getCurrentOrigin();
+      return `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${cafe.lat},${cafe.lng}&travelmode=walking`;
+    }
+
+    function createFallbackSvgDataUri(cafeName) {
+      const safeLabel = cafeName.replace(/[&<>"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFF5F2"/>
+            <stop offset="100%" stop-color="#F3EAE0"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="520" fill="url(#g)"/>
+        <circle cx="400" cy="220" r="46" fill="#FFFFFF" stroke="#E8D8CC" stroke-width="3"/>
+        <text x="400" y="232" text-anchor="middle" font-size="34" fill="#D97A76">☕</text>
+        <text x="400" y="305" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="600" fill="#3A2E2B">${safeLabel}</text>
+        <text x="400" y="336" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#786964">MRT Cozy Date Guide · Bangkok</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getBadgeStyleClasses(badgeType) {
+      if (badgeType === 'festive') {
+        return 'bg-[#FFF8E8] text-[#A46B16] border border-[#F1DCB0]';
+      }
+      if (badgeType === 'nature' || badgeType === 'local') {
+        return 'bg-[#EEF5EF] text-[#4A6B4F] border border-[#D4E6D7]';
+      }
+      if (badgeType === 'date') {
+        return 'bg-[#FFF3F0] text-[#B85D59] border border-[#F4D9D4]';
+      }
+      return 'bg-[#F5F1EB] text-[#6B5A52] border border-[#E6DDD2]';
+    }
+
+    // =========================================================================
+    // 4. LEAFLET MAP CONTROLLER (ArcGIS Keyless Tiles)
+    // =========================================================================
+
+    function getTileUrl(style) {
+      if (style === 'minimal') {
+        return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      }
+      return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    }
+
+    function initMap() {
+      const origin = getCurrentOrigin();
+      mapInstance = L.map('silom-map', {
+        center: [origin.lat, origin.lng],
+        zoom: 16,
+        zoomControl: true,
+        scrollWheelZoom: false
+      });
+
+      currentTileLayer = L.tileLayer(getTileUrl(appState.mapStyle), {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      }).addTo(mapInstance);
+
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      routeLineLayer = L.layerGroup().addTo(mapInstance);
+
+      renderMapMarkers(getFilteredCafes());
+    }
+
+    function switchBasemapStyle() {
+      appState.mapStyle = appState.mapStyle === 'street' ? 'minimal' : 'street';
+      if (currentTileLayer) {
+        mapInstance.removeLayer(currentTileLayer);
+      }
+      currentTileLayer = L.tileLayer(getTileUrl(appState.mapStyle), {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      }).addTo(mapInstance);
+
+      const labelEl = document.getElementById('basemap-btn-text');
+      labelEl.textContent = appState.mapStyle === 'street' ? 'โหมดแผนที่มินิมอล' : 'โหมดแผนที่ถนนละเอียด';
+    }
+
+    function renderMapMarkers(visibleCafes) {
+      if (!mapInstance || !markersLayer) return;
+
+      markersLayer.clearLayers();
+      cafeMarkerMap.clear();
+
+      // 1. Active MRT Station Starting Origin Marker
+      const origin = getCurrentOrigin();
+      const mrtIcon = L.divIcon({
+        className: 'custom-mrt-wrapper',
+        html: `<div class="mrt-pin">${getCurrentStationData().code}</div>`,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+        popupAnchor: [0, -20]
+      });
+
+      const mrtMarker = L.marker([origin.lat, origin.lng], {
+        icon: mrtIcon,
+        zIndexOffset: 1000
+      }).addTo(markersLayer);
+
+      mrtMarker.bindPopup(`
+        <div class="p-3.5 bg-white">
+          <div class="text-[11px] font-semibold uppercase tracking-wide text-[#2D4F7C]">จุดเริ่มต้นการเดิน</div>
+          <div class="text-sm font-bold text-[#3A2E2B] mt-0.5">${origin.name}</div>
+          <div class="text-xs text-[#786964] mt-1">${origin.subtitle}</div>
+          <a href="${origin.mapUrl}" target="_blank" rel="noopener noreferrer"
+             class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2D4F7C] hover:underline">
+            เปิดพิกัดใน Google Maps &rarr;
+          </a>
+        </div>
+      `);
+
+      // 2. Filtered Place Markers (Cafes & New Year Stroll Spots)
+      visibleCafes.forEach((cafe) => {
+        const isSelected = appState.selectedCafeId === cafe.id;
+        const isFav = appState.favorites.has(cafe.id);
+        const pinClass = cafe.kind === 'stroll' ? 'stroll-pin' : 'cafe-pin';
+        const pinSize = cafe.kind === 'stroll' ? 34 : 32;
+
+        const icon = L.divIcon({
+          className: 'custom-cafe-wrapper',
+          html: `<div class="${pinClass} ${isSelected ? 'is-active' : ''} ${isFav ? 'is-fav' : ''}">${cafe.pinNumber}</div>`,
+          iconSize: [pinSize, pinSize],
+          iconAnchor: [pinSize / 2, pinSize / 2],
+          popupAnchor: [0, -18]
+        });
+
+        const marker = L.marker([cafe.lat, cafe.lng], {
+          icon,
+          zIndexOffset: isSelected ? 900 : 500
+        }).addTo(markersLayer);
+
+        const fallbackUri = createFallbackSvgDataUri(cafe.name);
+        marker.bindPopup(`
+          <div class="bg-white overflow-hidden">
+            <img src="${cafe.photo}" alt="${cafe.name}" onerror="this.onerror=null;this.src='${fallbackUri}';"
+                 class="w-full h-28 object-cover" />
+            <div class="p-3">
+              <div class="flex items-center justify-between gap-1 text-[11px] text-[#786964]">
+                <span>เดิน ${cafe.walkMins} นาที (${cafe.walkMeters} ม.)</span>
+                <span class="font-semibold text-[#C98B32]">★ ${cafe.rating.toFixed(1)}</span>
+              </div>
+              <div class="text-sm font-bold text-[#3A2E2B] mt-0.5 leading-snug">${cafe.name}</div>
+              <div class="text-xs text-[#786964] mt-1">${cafe.priceRange}</div>
+              <div class="mt-2.5 flex items-center gap-1.5">
+                <button type="button" data-popup-detail="${cafe.id}"
+                  class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FFF4F1] text-[#B85D59] text-xs font-semibold hover:bg-[#FFE6E0] transition cursor-pointer">
+                  ดูรีวิว & เมนู
+                </button>
+                <a href="${cafe.mapUrl}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1.5 rounded-lg bg-[#3A2E2B] text-white text-xs font-medium hover:bg-[#52423E] transition">
+                  Maps
+                </a>
+              </div>
+            </div>
+          </div>
+        `);
+
+        marker.on('click', () => {
+          selectCafe(cafe.id, { scrollToCard: true, flyToPin: false });
+        });
+
+        cafeMarkerMap.set(cafe.id, marker);
+      });
+
+      drawRouteForSelectedCafe();
+    }
+
+    function drawRouteForSelectedCafe() {
+      if (!routeLineLayer) return;
+      routeLineLayer.clearLayers();
+
+      if (!appState.selectedCafeId) return;
+      const cafe = getAllPlaces().find((c) => c.id === appState.selectedCafeId);
+      if (!cafe) return;
+
+      L.polyline(
+        [
+          [getCurrentOrigin().lat, getCurrentOrigin().lng],
+          [cafe.lat, cafe.lng]
+        ],
+        {
+          color: cafe.kind === 'stroll' ? '#D9A043' : '#D97A76',
+          weight: 3,
+          opacity: 0.85,
+          dashArray: '6, 8'
+        }
+      ).addTo(routeLineLayer);
+    }
+
+    function fitMapToVisibleCafes() {
+      if (!mapInstance) return;
+      const visibleCafes = getFilteredCafes();
+      const origin = getCurrentOrigin();
+      const points = [[origin.lat, origin.lng], ...visibleCafes.map((c) => [c.lat, c.lng])];
+      const bounds = L.latLngBounds(points);
+      mapInstance.fitBounds(bounds, { padding: [44, 44], maxZoom: 16 });
+    }
+
+    function updateMapBanner(cafe) {
+      const banner = document.getElementById('map-selected-banner');
+      if (!cafe) {
+        banner.classList.add('hidden');
+        return;
+      }
+      document.getElementById('banner-cafe-name').textContent = `${cafe.pinNumber}. ${cafe.name}`;
+      document.getElementById('banner-cafe-walk').textContent = `เดินจาก ${getCurrentStationData().shortTitle} ~${cafe.walkMins} นาที (${cafe.walkMeters} ม.) · ${cafe.priceRange}`;
+      document.getElementById('banner-gmap-link').href = cafe.mapUrl;
+      banner.classList.remove('hidden');
+    }
+
+    function selectCafe(cafeId, options = { scrollToCard: false, flyToPin: true }) {
+      appState.selectedCafeId = cafeId;
+      const cafe = getAllPlaces().find((c) => c.id === cafeId);
+
+      renderCafeCards();
+      renderMapMarkers(getFilteredCafes());
+      updateMapBanner(cafe);
+
+      if (cafe && options.flyToPin && mapInstance) {
+        mapInstance.flyTo([cafe.lat, cafe.lng], 17, { duration: 0.65 });
+        const marker = cafeMarkerMap.get(cafeId);
+        if (marker) {
+          setTimeout(() => marker.openPopup(), 350);
+        }
+      }
+
+      if (cafe && options.scrollToCard) {
+        const cardEl = document.querySelector(`[data-cafe-card="${cafeId}"]`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. UI RENDERERS
+    // =========================================================================
+
+    function renderStationHub() {
+      const featuredRow = document.getElementById('featured-stations-row');
+      const listEl = document.getElementById('mrt-station-list');
+      const toggleText = document.getElementById('toggle-all-stations-text');
+
+      if (featuredRow) {
+        const readyCodes = Object.keys(STATION_DATA);
+        featuredRow.innerHTML = readyCodes.map((code) => {
+          const st = STATION_DATA[code];
+          const total = st.cafes.length + st.strolls.length;
+          const isCurrent = appState.activeStation === code;
+          return `
+            <button type="button" data-station-code="${code}"
+              class="station-chip-ready ${isCurrent ? 'is-current' : ''} inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-semibold cursor-pointer">
+              <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${isCurrent ? 'bg-white/20 text-white' : 'bg-[#D97A76] text-white'}">${code}</span>
+              <span>MRT ${st.nameTh}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-full ${isCurrent ? 'bg-white/20 text-white' : 'bg-white text-[#B85D59] border border-[#F2D1CC]'}">${total} แห่ง</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (listEl) {
+        if (appState.showAllStationsGrid) {
+          listEl.className = 'grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5';
+        } else {
+          listEl.className = 'station-rail flex items-center gap-1.5 overflow-x-auto pb-2';
+        }
+
+        listEl.innerHTML = MRT_BLUE_LINE_STATIONS.map((st) => {
+          const data = STATION_DATA[st.code];
+          const hasData = Boolean(data);
+          const isCurrent = appState.activeStation === st.code;
+          const count = hasData ? data.cafes.length + data.strolls.length : 0;
+
+          if (hasData) {
+            return `
+              <button type="button" data-station-code="${st.code}"
+                class="station-chip-ready ${isCurrent ? 'is-current' : ''} shrink-0 inline-flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                <span class="flex items-center gap-1.5 truncate">
+                  <span class="text-[10px] font-bold opacity-85">${st.code}</span>
+                  <span class="truncate">${st.nameTh}</span>
+                </span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isCurrent ? 'bg-white/25 text-white' : 'bg-white text-[#B85D59]'}">${count}</span>
+              </button>
+            `;
+          }
+
+          return `
+            <button type="button" data-station-code="${st.code}"
+              class="station-chip-soon shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer"
+              title="${st.code} ${st.nameTh} (${st.nameEn}) · เร็วๆ นี้">
+              <span class="text-[10px] font-semibold opacity-75">${st.code}</span>
+              <span class="truncate">${st.nameTh}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (toggleText) {
+        toggleText.textContent = appState.showAllStationsGrid ? 'ย่อแถบสถานี' : 'ดูครบทั้ง 38 สถานี';
+      }
+
+      if (listEl && !appState.showAllStationsGrid) {
+        const activeChip = listEl.querySelector('.is-current');
+        if (activeChip) {
+          const targetScroll = activeChip.offsetLeft - listEl.clientWidth / 2 + activeChip.clientWidth / 2;
+          listEl.scrollLeft = Math.max(0, targetScroll);
+        }
+      }
+    }
+
+    function renderStationHeaderAndHero() {
+      const station = getCurrentStationData();
+      const cafeCount = station.cafes.length;
+      const strollCount = station.strolls.length;
+      const totalCount = cafeCount + strollCount;
+
+      const headerSub = document.getElementById('header-station-subtitle');
+      if (headerSub) headerSub.textContent = station.headerSubtitle;
+
+      const heroTitle = document.getElementById('hero-title');
+      if (heroTitle) {
+        heroTitle.innerHTML = `คาเฟ่ & เดินเล่นปีใหม่แถว <span class="text-[#D97A76]">${station.shortTitle}</span>`;
+      }
+
+      const heroSub = document.getElementById('hero-subtitle');
+      if (heroSub) heroSub.textContent = station.heroDescription;
+
+      const legOrigin = document.getElementById('legend-origin-text');
+      if (legOrigin) legOrigin.textContent = `เริ่มจาก ${station.shortTitle}`;
+
+      const legCafe = document.getElementById('legend-cafe-text');
+      if (legCafe) legCafe.textContent = `คาเฟ่ (1-${cafeCount})`;
+
+      const legStroll = document.getElementById('legend-stroll-text');
+      if (legStroll) legStroll.textContent = `เดินเล่นปีใหม่ (★1-${strollCount})`;
+
+      const mcStroll = document.getElementById('mode-count-stroll');
+      if (mcStroll) mcStroll.textContent = String(strollCount);
+      const mcCafe = document.getElementById('mode-count-cafe');
+      if (mcCafe) mcCafe.textContent = String(cafeCount);
+      const mcBoth = document.getElementById('mode-count-both');
+      if (mcBoth) mcBoth.textContent = String(totalCount);
+    }
+
+    function switchStation(stationCode) {
+      if (!STATION_DATA[stationCode]) {
+        const meta = MRT_BLUE_LINE_STATIONS.find((s) => s.code === stationCode);
+        const label = meta ? `${meta.code} ${meta.nameTh}` : stationCode;
+        showToast(`สถานี ${label} กำลังเก็บข้อมูลเร็วๆ นี้ ♥ ตอนนี้เลือกเที่ยว พระราม 9 หรือ สีลม ได้เลย`);
+        return;
+      }
+
+      if (appState.activeStation === stationCode) return;
+
+      appState.activeStation = stationCode;
+      appState.activeCategory = 'all';
+      appState.searchQuery = '';
+      appState.selectedCafeId = null;
+
+      const searchInput = document.getElementById('cafe-search-input');
+      if (searchInput) searchInput.value = '';
+      const banner = document.getElementById('map-selected-banner');
+      if (banner) banner.classList.add('hidden');
+      if (routeLineLayer) routeLineLayer.clearLayers();
+
+      renderStationHub();
+      renderStationHeaderAndHero();
+      renderModeTabs();
+      renderFilterPills();
+      renderCafeCards();
+      renderMapMarkers(getFilteredCafes());
+      fitMapToVisibleCafes();
+      lucide.createIcons();
+
+      const st = getCurrentStationData();
+      showToast(`สลับมาที่ ${st.shortTitle} (${st.code}) แล้ว ♥`);
+    }
+
+    function renderModeTabs() {
+      document.querySelectorAll('.mode-tab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-mode') === appState.activeMode;
+        if (isActive) {
+          btn.classList.add('bg-[#3A2E2B]', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-[#786964]', 'hover:bg-[#F7F1E8]');
+        } else {
+          btn.classList.remove('bg-[#3A2E2B]', 'text-white', 'shadow-sm');
+          btn.classList.add('text-[#786964]', 'hover:bg-[#F7F1E8]');
+        }
+      });
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById('filter-pills-container');
+      const options = getActiveFilterOptions();
+      const sourceList = getActiveSourceList();
+
+      container.innerHTML = options.map((opt) => {
+        let count = 0;
+        if (opt.id === 'all') count = sourceList.length;
+        else if (opt.id === 'stroll-only') count = sourceList.filter((c) => c.kind === 'stroll').length;
+        else if (opt.id === 'cafe-only') count = sourceList.filter((c) => c.kind === 'cafe').length;
+        else count = sourceList.filter((c) => c.tags.includes(opt.id)).length;
+
+        const isActive = appState.activeCategory === opt.id;
+
+        return `
+          <button type="button" data-filter-id="${opt.id}"
+            class="filter-pill ${isActive ? 'is-active' : ''} shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium cursor-pointer">
+            <span>${opt.label}</span>
+            <span class="text-[11px] ${isActive ? 'text-white/75' : 'text-[#9E8F89]'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCafeCards() {
+      const grid = document.getElementById('cafe-grid');
+      const emptyState = document.getElementById('empty-state');
+      const resultsText = document.getElementById('results-count-text');
+      const clearBtn = document.getElementById('clear-filters-btn');
+      const mapStatus = document.getElementById('map-status-label');
+
+      const cafes = getFilteredCafes();
+      const hasActiveFilter = appState.activeCategory !== 'all' || appState.searchQuery.trim() !== '';
+
+      clearBtn.classList.toggle('hidden', !hasActiveFilter);
+      const modeNoun = appState.activeMode === 'stroll'
+        ? 'จุดเดินเล่นรับปีใหม่ 2027'
+        : appState.activeMode === 'cafe'
+          ? 'คาเฟ่น่านั่ง'
+          : 'คาเฟ่และจุดเดินเล่นปีใหม่';
+      const totalInMode = getActiveSourceList().length;
+      const stationLabel = getCurrentStationData().shortTitle;
+      resultsText.textContent = cafes.length === totalInMode
+        ? `แสดงทั้งหมด ${cafes.length} ${modeNoun} รอบ ${stationLabel}`
+        : `พบ ${cafes.length} แห่งที่ตรงกับตัวกรอง`;
+      mapStatus.textContent = `แสดง ${cafes.length} ${modeNoun} · กดที่หมุดหรือการ์ดเพื่อดูเส้นทางจาก ${stationLabel}`;
+
+      if (cafes.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = cafes.map((cafe) => {
+        const isFav = appState.favorites.has(cafe.id);
+        const isSelected = appState.selectedCafeId === cafe.id;
+        const fallbackUri = createFallbackSvgDataUri(cafe.name);
+        const topMenus = cafe.signatureMenus.slice(0, 2).map((m) => m.name).join(' · ');
+
+        return `
+          <article data-cafe-card="${cafe.id}" class="cozy-card ${isSelected ? 'is-selected' : ''} flex flex-col overflow-hidden">
+            <!-- Photo Header -->
+            <div class="relative aspect-[16/10] bg-[#F5EFE6] overflow-hidden group cursor-pointer" data-action="open-detail" data-id="${cafe.id}">
+              <img src="${cafe.photo}" alt="${cafe.name}" loading="lazy"
+                   onerror="this.onerror=null;this.src='${fallbackUri}';"
+                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+
+              <!-- Pin Number & Walk Pill -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="w-7 h-7 rounded-full bg-white/95 text-[#3A2E2B] text-xs font-bold flex items-center justify-center shadow-sm border border-[#EFE7DD]">
+                  ${cafe.pinNumber}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#3A2E2B] text-[11px] font-semibold shadow-sm flex items-center gap-1">
+                  <i data-lucide="footprints" class="w-3 h-3 text-[#5E8063]"></i>
+                  เดิน ${cafe.walkMins} นาที
+                </span>
+              </div>
+
+              <!-- Heart Favorite Button -->
+              <button type="button" data-action="toggle-fav" data-id="${cafe.id}"
+                aria-label="${isFav ? 'นำออกจากลิสต์ที่อยากไป' : 'เพิ่มลงลิสต์ที่อยากไป'}"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-sm transition cursor-pointer">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-[#D97A76] fill-[#D97A76]' : 'text-[#8C7D77]'}"></i>
+              </button>
+
+              <!-- Rating Pill -->
+              <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-[#3A2E2B]/85 backdrop-blur-xs text-white text-[11px] font-medium flex items-center gap-1">
+                <span class="text-[#F8C967]">★</span>
+                <span>${cafe.rating.toFixed(1)}</span>
+                <span class="text-white/70">(${cafe.reviewCount})</span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getBadgeStyleClasses(cafe.badgeType)}">
+                  ${cafe.badge}
+                </span>
+                <span class="text-xs font-semibold text-[#5E8063]">${cafe.priceRange}</span>
+              </div>
+
+              <h2 class="text-base sm:text-lg font-bold text-[#3A2E2B] leading-snug cursor-pointer hover:text-[#D97A76] transition"
+                  data-action="open-detail" data-id="${cafe.id}">
+                ${cafe.name}
+              </h2>
+              <p class="text-xs text-[#8C7D77] mt-0.5">${cafe.thaiSubtitle}</p>
+
+              <!-- Short Cozy Review -->
+              <p class="mt-3 text-xs sm:text-sm text-[#574944] leading-relaxed">
+                ${cafe.shortReview}
+              </p>
+
+              <!-- Quick Menu / Highlight & Cozy Tip -->
+              <div class="mt-3 pt-3 border-t border-[#F4EDE4] text-xs text-[#786964] space-y-1.5">
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 ${cafe.kind === 'stroll' ? 'text-[#D9A043]' : 'text-[#D97A76]'} shrink-0 mt-0.5"></i>
+                  <span class="line-clamp-1"><strong class="text-[#3A2E2B] font-medium">${cafe.kind === 'stroll' ? 'ไฮไลต์:' : 'เมนูแนะนำ:'}</strong> ${topMenus}</span>
+                </div>
+                ${cafe.kind === 'stroll' ? `
+                <div class="flex items-start gap-1.5 text-[#7D4B47] bg-[#FFF8F5] px-2.5 py-1.5 rounded-xl border border-[#F5E4DE]">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-[#D97A76] shrink-0 mt-0.5"></i>
+                  <span class="line-clamp-2"><strong>Cozy Tip:</strong> ${cafe.cozyTip}</span>
+                </div>` : ''}
+                <div class="flex items-start gap-1.5">
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-[#8C7D77] shrink-0 mt-0.5"></i>
+                  <span>${cafe.hours}</span>
+                </div>
+              </div>
+
+              <!-- Card Footer Actions -->
+              <div class="mt-4 pt-3 flex items-center gap-2">
+                <button type="button" data-action="focus-map" data-id="${cafe.id}"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE6DA] text-[#3A2E2B] text-xs font-medium transition cursor-pointer">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#D97A76]"></i>
+                  <span>ดูบนแผนที่</span>
+                </button>
+                <button type="button" data-action="open-detail" data-id="${cafe.id}"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF4F1] hover:bg-[#FFE6E0] text-[#B85D59] text-xs font-semibold transition cursor-pointer">
+                  <span>${cafe.kind === 'stroll' ? 'รีวิว & Cozy Tip' : 'รีวิว & เมนูเต็ม'}</span>
+                </button>
+                <a href="${cafe.mapUrl}" target="_blank" rel="noopener noreferrer"
+                  aria-label="เปิด ${cafe.name} ใน Google Maps"
+                  class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#EFE7DD] hover:border-[#D97A76] text-[#3A2E2B] hover:text-[#D97A76] transition shrink-0">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function updateWishlistBadge() {
+      const badge = document.getElementById('wishlist-count-badge');
+      badge.textContent = String(appState.favorites.size);
+    }
+
+    function toggleFavorite(cafeId) {
+      const cafe = getAllPlacesAcrossStations().find((c) => c.id === cafeId);
+      if (!cafe) return;
+
+      if (appState.favorites.has(cafeId)) {
+        appState.favorites.delete(cafeId);
+        showToast(`นำ ${cafe.name} ออกจากลิสต์แล้ว`);
+      } else {
+        appState.favorites.add(cafeId);
+        showToast(`เก็บ ${cafe.name} ไว้ในลิสต์ชวนแฟนแล้ว ♥`);
+      }
+
+      persistFavorites(appState.favorites);
+      updateWishlistBadge();
+      renderCafeCards();
+      renderMapMarkers(getFilteredCafes());
+    }
+
+    // =========================================================================
+    // 6. MODALS (Detail Modal & Wishlist Date Plan Modal)
+    // =========================================================================
+
+    function openDetailModal(cafeId) {
+      const cafe = getAllPlacesAcrossStations().find((c) => c.id === cafeId);
+      if (!cafe) return;
+
+      const isFav = appState.favorites.has(cafe.id);
+      const fallbackUri = createFallbackSvgDataUri(cafe.name);
+      const directionsUrl = buildWalkingDirectionsUrl(cafe);
+
+      const panel = document.getElementById('detail-modal-panel');
+      panel.innerHTML = `
+        <div class="relative">
+          <img src="${cafe.photo}" alt="${cafe.name}" onerror="this.onerror=null;this.src='${fallbackUri}';"
+               class="w-full h-56 sm:h-72 object-cover" />
+          <button type="button" data-close-detail="true" aria-label="ปิดหน้าต่างรายละเอียด"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#3A2E2B] flex items-center justify-center shadow-md cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <div class="absolute bottom-4 left-4 flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#3A2E2B]/85 text-white text-xs font-medium backdrop-blur-xs">
+              ★ ${cafe.rating.toFixed(1)} (${cafe.reviewCount} รีวิว)
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white/95 text-[#3A2E2B] text-xs font-semibold shadow-sm">
+              เดินจาก ${cafe.stationName || getCurrentStationData().shortTitle} ~${cafe.walkMins} นาที (${cafe.walkMeters} ม.)
+            </span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <!-- Title + Favorite -->
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium mb-2 ${getBadgeStyleClasses(cafe.badgeType)}">
+                ${cafe.badge}
+              </span>
+              <h2 id="detail-modal-title" class="text-xl sm:text-2xl font-bold text-[#3A2E2B]">${cafe.name}</h2>
+              <p class="text-xs sm:text-sm text-[#786964] mt-0.5">${cafe.address}</p>
+            </div>
+            <button type="button" data-modal-fav="${cafe.id}"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border ${isFav ? 'bg-[#FFF0EC] border-[#F0C7C2] text-[#C26460]' : 'bg-white border-[#EFE7DD] text-[#3A2E2B]'} text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-[#D97A76] text-[#D97A76]' : 'text-[#8C7D77]'}"></i>
+              <span>${isFav ? 'อยู่ในลิสต์แล้ว' : 'เก็บไว้ชวนแฟน'}</span>
+            </button>
+          </div>
+
+          <!-- Cozy Review & Tip -->
+          <div class="p-4 rounded-2xl bg-white border border-[#EFE7DD] space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[#B85D59] flex items-center gap-1.5">
+              <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+              รีวิวบรรยากาศและจุดเด่น
+            </h3>
+            <p class="text-sm text-[#4A3D39] leading-relaxed">${cafe.fullReview}</p>
+            <div class="p-3 rounded-xl bg-[#FFF6F3] border border-[#F5E0DA] text-xs sm:text-sm text-[#7D4B47] flex items-start gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-[#D97A76] shrink-0 mt-0.5"></i>
+              <span><strong>Cozy Tip:</strong> ${cafe.cozyTip}</span>
+            </div>
+          </div>
+
+          <!-- Recommended Menus & Prices -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-[#3A2E2B] flex items-center gap-1.5">
+                <i data-lucide="utensils" class="w-4 h-4 text-[#D97A76]"></i>
+                ${cafe.kind === 'stroll' ? 'กิจกรรมไฮไลต์ & ค่าใช้จ่าย' : 'เมนูแนะนำ & ราคาโดยประมาณ'}
+              </h3>
+              <span class="text-xs font-semibold text-[#5E8063] bg-[#EEF5EF] px-2.5 py-0.5 rounded-full">${cafe.priceRange}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${cafe.signatureMenus.map((item) => `
+                <div class="px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE7DD] flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <span class="text-[#3A2E2B] font-medium">${item.name}</span>
+                  <span class="text-[#B85D59] font-semibold shrink-0">${item.price}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Practical Info -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-2xl bg-white border border-[#EFE7DD] space-y-1">
+              <div class="text-[#8C7D77] text-xs font-medium">วิธีเดินจาก ${cafe.stationName || getCurrentStationData().shortTitle}</div>
+              <div class="text-[#3A2E2B] leading-relaxed">${cafe.walkNote}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white border border-[#EFE7DD] space-y-1">
+              <div class="text-[#8C7D77] text-xs font-medium">เวลาเปิด - ปิด & เบอร์โทร</div>
+              <div class="text-[#3A2E2B]">${cafe.hours}</div>
+              <div class="text-[#786964]">โทร: ${cafe.phone}</div>
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="flex flex-wrap gap-1.5">
+            ${cafe.amenities.map((a) => `
+              <span class="px-3 py-1 rounded-full bg-[#F7F1E8] text-[#5C4E49] text-xs font-medium">${a}</span>
+            `).join('')}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <a href="${cafe.mapUrl}" target="_blank" rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#D97A76] hover:bg-[#C26460] text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+              <span>เปิดหน้าร้านใน Google Maps</span>
+            </a>
+            <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#3A2E2B] hover:bg-[#52423E] text-white text-sm font-medium transition">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+              <span>นำทางเดินจาก ${cafe.stationName || getCurrentStationData().shortTitle}</span>
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-modal-backdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal-backdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderWishlistModalContent() {
+      const body = document.getElementById('wishlist-modal-body');
+      const footer = document.getElementById('wishlist-modal-footer');
+      const favCafes = getAllPlacesAcrossStations().filter((c) => appState.favorites.has(c.id));
+
+      if (favCafes.length === 0) {
+        body.innerHTML = `
+          <div class="py-10 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-[#FFF4F1] text-[#D97A76] flex items-center justify-center mb-3">
+              <i data-lucide="heart" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-semibold text-[#3A2E2B]">ยังไม่ได้กดหัวใจร้านไหนเลย</p>
+            <p class="text-xs text-[#786964] mt-1">กดปุ่มหัวใจมุมขวาบนของการ์ดร้านที่อยากไป เพื่อจัดลิสต์เดทไว้ส่งให้แฟนได้เลย</p>
+          </div>
+        `;
+        footer.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      const paidItems = favCafes.filter((c) => c.minPrice > 0);
+      const budgetNote = paidItems.length > 0
+        ? `งบคาเฟ่เริ่มต้นเฉลี่ย ~${Math.round(paidItems.reduce((sum, c) => sum + c.minPrice, 0) / paidItems.length)}฿`
+        : 'เข้าฟรีทุกจุดที่เลือก!';
+
+      body.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-[#FFF4F1] border border-[#F5DCD7] text-xs text-[#8A4A46] flex items-center justify-between">
+          <span>เลือกไว้ทั้งหมด <strong>${favCafes.length} แห่ง</strong> (รวมทุกสถานี MRT)</span>
+          <span>${budgetNote}</span>
+        </div>
+        ${favCafes.map((cafe) => `
+          <div class="p-3 rounded-2xl bg-white border border-[#EFE7DD] flex items-center gap-3">
+            <img src="${cafe.photo}" alt="${cafe.name}" onerror="this.onerror=null;this.src='${createFallbackSvgDataUri(cafe.name)}';"
+                 class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F5EFE6]" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-[#3A2E2B] truncate">${cafe.name}</div>
+              <div class="text-xs text-[#786964] mt-0.5">เดิน ${cafe.walkMins} นาที · ${cafe.priceRange}</div>
+              <a href="${cafe.mapUrl}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D97A76] hover:underline mt-1">
+                เปิด Google Maps &rarr;
+              </a>
+            </div>
+            <button type="button" data-remove-fav="${cafe.id}" aria-label="ลบ ${cafe.name} ออกจากลิสต์"
+              class="p-2 rounded-full text-[#9A8A84] hover:text-[#C26460] hover:bg-[#FFF4F1] transition cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('')}
+      `;
+
+      lucide.createIcons();
+    }
+
+    function openWishlistModal() {
+      renderWishlistModalContent();
+      document.getElementById('wishlist-modal-backdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeWishlistModal() {
+      document.getElementById('wishlist-modal-backdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function copyDatePlanToClipboard() {
+      const favCafes = getAllPlacesAcrossStations().filter((c) => appState.favorites.has(c.id));
+      if (favCafes.length === 0) return;
+
+      const lines = [
+        '☕ ลิสต์แพลนเดทคาเฟ่ & เดินเล่นรอบ MRT (MRT Cozy Date Guide)',
+        ''
+      ];
+
+      favCafes.forEach((cafe, index) => {
+        lines.push(`${index + 1}. [${cafe.stationName} ${cafe.stationCode}] ${cafe.name} (★ ${cafe.rating.toFixed(1)})`);
+        lines.push(`   เดินจาก ${cafe.stationName} ~${cafe.walkMins} นาที | ราคา ${cafe.priceRange}`);
+        lines.push(`   เวลาเปิด: ${cafe.hours}`);
+        lines.push(`   Google Maps: ${cafe.mapUrl}`);
+        lines.push('');
+      });
+
+      const textToCopy = lines.join('\n').trim();
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => showToast('คัดลอกลิสต์แพลนเดทเรียบร้อย ส่งให้แฟนได้เลย ♥'))
+          .catch(() => fallbackCopyText(textToCopy));
+      } else {
+        fallbackCopyText(textToCopy);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกลิสต์แพลนเดทเรียบร้อย ส่งให้แฟนได้เลย ♥');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ ลองเลือกข้อความดูนะ');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message) {
+      const toastEl = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+
+      toastEl.classList.remove('opacity-0', 'translate-y-3');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (appState.toastTimer) clearTimeout(appState.toastTimer);
+      appState.toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function resetAllFilters() {
+      appState.activeCategory = 'all';
+      appState.searchQuery = '';
+      appState.sortBy = 'walk';
+      document.getElementById('cafe-search-input').value = '';
+      document.getElementById('cafe-sort-select').value = 'walk';
+      renderFilterPills();
+      renderCafeCards();
+      renderMapMarkers(getFilteredCafes());
+      fitMapToVisibleCafes();
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+
+    function bindEvents() {
+      // MRT Station Hub click delegation
+      const featuredRow = document.getElementById('featured-stations-row');
+      if (featuredRow) {
+        featuredRow.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-station-code]');
+          if (btn) switchStation(btn.getAttribute('data-station-code'));
+        });
+      }
+
+      const stationListEl = document.getElementById('mrt-station-list');
+      if (stationListEl) {
+        stationListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-station-code]');
+          if (btn) switchStation(btn.getAttribute('data-station-code'));
+        });
+      }
+
+      const toggleStationsBtn = document.getElementById('toggle-all-stations-btn');
+      if (toggleStationsBtn) {
+        toggleStationsBtn.addEventListener('click', () => {
+          appState.showAllStationsGrid = !appState.showAllStationsGrid;
+          renderStationHub();
+        });
+      }
+      // Mode tabs (New Year Stroll / Cafes / All)
+      document.querySelectorAll('.mode-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.activeMode = btn.getAttribute('data-mode');
+          appState.activeCategory = 'all';
+          appState.selectedCafeId = null;
+          updateMapBanner(null);
+          renderModeTabs();
+          renderFilterPills();
+          renderCafeCards();
+          renderMapMarkers(getFilteredCafes());
+          fitMapToVisibleCafes();
+          lucide.createIcons();
+        });
+      });
+
+      // Filter pills delegation
+      document.getElementById('filter-pills-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-id]');
+        if (!btn) return;
+        appState.activeCategory = btn.getAttribute('data-filter-id');
+        renderFilterPills();
+        renderCafeCards();
+        renderMapMarkers(getFilteredCafes());
+        fitMapToVisibleCafes();
+      });
+
+      // Search input
+      document.getElementById('cafe-search-input').addEventListener('input', (e) => {
+        appState.searchQuery = e.target.value;
+        renderCafeCards();
+        renderMapMarkers(getFilteredCafes());
+      });
+
+      // Sort dropdown
+      document.getElementById('cafe-sort-select').addEventListener('change', (e) => {
+        appState.sortBy = e.target.value;
+        renderCafeCards();
+      });
+
+      // Reset filter buttons
+      document.getElementById('clear-filters-btn').addEventListener('click', resetAllFilters);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+      // Map toolbar controls
+      document.getElementById('toggle-basemap-btn').addEventListener('click', switchBasemapStyle);
+      document.getElementById('reset-map-btn').addEventListener('click', () => {
+        appState.selectedCafeId = null;
+        updateMapBanner(null);
+        renderCafeCards();
+        renderMapMarkers(getFilteredCafes());
+        fitMapToVisibleCafes();
+      });
+      document.getElementById('banner-close-btn').addEventListener('click', () => {
+        appState.selectedCafeId = null;
+        updateMapBanner(null);
+        renderCafeCards();
+        renderMapMarkers(getFilteredCafes());
+      });
+
+      // Cafe card grid delegation
+      document.getElementById('cafe-grid').addEventListener('click', (e) => {
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.getAttribute('data-action');
+        const cafeId = actionEl.getAttribute('data-id');
+
+        if (action === 'toggle-fav') {
+          e.stopPropagation();
+          toggleFavorite(cafeId);
+        } else if (action === 'open-detail') {
+          openDetailModal(cafeId);
+        } else if (action === 'focus-map') {
+          selectCafe(cafeId, { scrollToCard: false, flyToPin: true });
+          document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+
+      // Leaflet popup detail button delegation
+      document.getElementById('silom-map').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-popup-detail]');
+        if (!btn) return;
+        openDetailModal(btn.getAttribute('data-popup-detail'));
+      });
+
+      // Detail modal delegation
+      const detailBackdrop = document.getElementById('detail-modal-backdrop');
+      detailBackdrop.addEventListener('click', (e) => {
+        if (e.target === detailBackdrop || e.target.closest('[data-close-detail]')) {
+          closeDetailModal();
+          return;
+        }
+        const favBtn = e.target.closest('[data-modal-fav]');
+        if (favBtn) {
+          const id = favBtn.getAttribute('data-modal-fav');
+          toggleFavorite(id);
+          openDetailModal(id);
+        }
+      });
+
+      // Wishlist modal controls
+      document.getElementById('open-wishlist-btn').addEventListener('click', openWishlistModal);
+      document.getElementById('close-wishlist-modal-btn').addEventListener('click', closeWishlistModal);
+      document.getElementById('copy-plan-btn').addEventListener('click', copyDatePlanToClipboard);
+
+      document.getElementById('clear-wishlist-btn').addEventListener('click', () => {
+        appState.favorites.clear();
+        persistFavorites(appState.favorites);
+        updateWishlistBadge();
+        renderCafeCards();
+        renderMapMarkers(getFilteredCafes());
+        renderWishlistModalContent();
+        showToast('ล้างลิสต์ทั้งหมดแล้ว');
+      });
+
+      const wishlistBackdrop = document.getElementById('wishlist-modal-backdrop');
+      wishlistBackdrop.addEventListener('click', (e) => {
+        if (e.target === wishlistBackdrop) {
+          closeWishlistModal();
+          return;
+        }
+        const removeBtn = e.target.closest('[data-remove-fav]');
+        if (removeBtn) {
+          toggleFavorite(removeBtn.getAttribute('data-remove-fav'));
+          renderWishlistModalContent();
+        }
+      });
+
+      // Keyboard Escape to close modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+          closeWishlistModal();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStationHub();
+      renderStationHeaderAndHero();
+      renderModeTabs();
+      renderFilterPills();
+      renderCafeCards();
+      updateWishlistBadge();
+      initMap();
+      fitMapToVisibleCafes();
+      bindEvents();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

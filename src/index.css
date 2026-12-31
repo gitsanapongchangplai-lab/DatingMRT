@@ -1,0 +1,307 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg-canvas: #FDFBF7;
+  --bg-surface: #FFFFFF;
+  --bg-blush: #FFF0ED;
+  --bg-gold: #FFF8E8;
+  --bg-cream: #F7F1E8;
+  --border-soft: #EFE7DD;
+  --ink-primary: #3A2E2B;
+  --ink-muted: #786964;
+  --accent-rose: #D97A76;
+  --accent-rose-dark: #C26460;
+  --accent-gold: #D9A043;
+  --accent-matcha: #5E8063;
+  --accent-matcha-bg: #EEF5EF;
+  --accent-mrt: #2D4F7C;
+  --soon-bg: #F4F6F9;
+  --soon-border: #E2E8F0;
+  --soon-ink: #8390A2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.cozy-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.cozy-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px -12px rgba(92, 65, 54, 0.12);
+  border-color: #E4D5C6;
+}
+
+.cozy-card.is-selected {
+  border-color: var(--accent-rose);
+  box-shadow:
+    0 0 0 3px rgba(217, 122, 118, 0.16),
+    0 14px 30px -10px rgba(217, 122, 118, 0.18);
+}
+
+.cozy-card.is-selected-stroll {
+  border-color: var(--accent-gold);
+  box-shadow:
+    0 0 0 3px rgba(217, 160, 67, 0.18),
+    0 14px 30px -10px rgba(217, 160, 67, 0.2);
+}
+
+.filter-btn {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+}
+
+.filter-btn:hover {
+  border-color: #DFCBB9;
+  color: var(--ink-primary);
+}
+
+.filter-btn.is-active {
+  background: var(--ink-primary);
+  color: #FFFFFF;
+  border-color: var(--ink-primary);
+  box-shadow: 0 6px 16px -6px rgba(58, 46, 43, 0.35);
+}
+
+/* MRT Blue Line Station Hub */
+.station-rail::-webkit-scrollbar {
+  height: 5px;
+}
+
+.station-rail::-webkit-scrollbar-track {
+  background: #F7F1E8;
+  border-radius: 999px;
+}
+
+.station-rail::-webkit-scrollbar-thumb {
+  background: #DFD2C3;
+  border-radius: 999px;
+}
+
+.station-chip-ready {
+  background: #FFF0ED;
+  border: 1.5px solid #E8AAA6;
+  color: #A64642;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.station-chip-ready:hover {
+  background: #FFE5DF;
+  border-color: #D97A76;
+  transform: translateY(-1px);
+}
+
+.station-chip-ready.is-current {
+  background: #D97A76;
+  border-color: #C26460;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(217, 122, 118, 0.45);
+}
+
+.station-chip-soon {
+  background: var(--soon-bg);
+  border: 1px solid var(--soon-border);
+  color: var(--soon-ink);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.station-chip-soon:hover {
+  background: #EAEFF5;
+  color: #5C6B7F;
+  border-color: #CBD5E1;
+}
+
+/* Leaflet Custom Styling */
+.leaflet-container {
+  font-family: 'IBM Plex Sans Thai', sans-serif;
+  background: #F4EFE6;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 18px !important;
+  padding: 0 !important;
+  box-shadow: 0 14px 30px -8px rgba(58, 46, 43, 0.22) !important;
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 248px !important;
+}
+
+.leaflet-popup-tip {
+  background: #FFFFFF !important;
+}
+
+.leaflet-popup-close-button {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  font-size: 18px !important;
+  padding: 6px 8px !important;
+}
+
+.mrt-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: #2D4F7C;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 11px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(45, 79, 124, 0.42);
+  position: relative;
+}
+
+.mrt-pin::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  border: 2px solid rgba(45, 79, 124, 0.35);
+  animation: pulseRing 2.2s ease-out infinite;
+}
+
+.cafe-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 13px;
+  border: 2.5px solid var(--accent-rose);
+  box-shadow: 0 6px 14px rgba(58, 46, 43, 0.2);
+  position: relative;
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.cafe-pin.is-active {
+  background: var(--accent-rose);
+  color: #FFFFFF;
+  transform: scale(1.22);
+  border-color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(217, 122, 118, 0.48);
+}
+
+.stroll-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #FFFDF7;
+  color: #B4781F;
+  font-weight: 700;
+  font-size: 12px;
+  border: 2.5px solid #D9A043;
+  box-shadow: 0 6px 14px rgba(180, 120, 31, 0.24);
+  position: relative;
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.stroll-pin.is-active {
+  background: #D9A043;
+  color: #FFFFFF;
+  transform: scale(1.22);
+  border-color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(217, 160, 67, 0.48);
+}
+
+.stroll-pin.is-fav::before,
+.cafe-pin.is-fav::before {
+  content: '♥';
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  font-size: 11px;
+  color: var(--accent-rose);
+  background: #FFFFFF;
+  border-radius: 9999px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrt-pin::after {
+    animation: none;
+  }
+  .cozy-card,
+  .filter-btn,
+  .cafe-pin,
+  .stroll-pin,
+  .station-chip-ready,
+  .station-chip-soon {
+    transition: none;
+  }
+}

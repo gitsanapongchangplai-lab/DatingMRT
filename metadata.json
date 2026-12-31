@@ -1,0 +1,6 @@
+{
+  "name": "MRT Cozy Date Guide",
+  "description": "คู่มือวางแผนเดท หาคาเฟ่น่านั่ง และจุดเดินเล่นรอบสถานีรถไฟฟ้า MRT สายสีน้ำเงินในกรุงเทพฯ พร้อมแผนที่แบบโต้ตอบและสมุดแพลนเดทสำหรับคู่รัก",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
