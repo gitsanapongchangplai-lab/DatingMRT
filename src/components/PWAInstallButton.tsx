@@ -44,7 +44,7 @@ export function PWAInstallButton() {
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src="/logo.png"
-                  alt="MRT Cozy Date Logo"
+                  alt="BKK Rail Cozy Date Logo"
                   className="w-10 h-10 rounded-xl shadow-xs shrink-0 object-cover"
                 />
                 <div className="min-w-0">
@@ -69,11 +69,11 @@ export function PWAInstallButton() {
               <div className="p-4 rounded-2xl bg-white border border-[#EFE7DD] flex items-center gap-4">
                 <img
                   src="/logo.png"
-                  alt="ตัวอย่างไอคอนหน้าจอโฮม MRT Date"
+                  alt="ตัวอย่างไอคอนหน้าจอโฮม BKK Rail"
                   className="w-16 h-16 rounded-[18px] shadow-md shrink-0 object-cover"
                 />
                 <div className="space-y-1">
-                  <div className="text-sm font-bold text-[#3A2E2B]">MRT Date</div>
+                  <div className="text-sm font-bold text-[#3A2E2B]">BKK Rail</div>
                   <p className="text-xs text-[#786964] leading-relaxed">
                     ไอคอนรถไฟฟ้าเส้นสีขาวบนพื้นชมพูมินิมอล แสดงอัตโนมัติทั้งบนหน้าจอโฮม iOS, Android และเวลาแชร์ลิงก์
                   </p>
@@ -95,7 +95,7 @@ export function PWAInstallButton() {
                       เลื่อนลงแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong>
                     </li>
                     <li>
-                      แตะ <strong>เพิ่ม (Add)</strong> เพื่อวางไอคอน MRT Date บนหน้าจอได้เลย
+                      แตะ <strong>เพิ่ม (Add)</strong> เพื่อวางไอคอน BKK Rail บนหน้าจอได้เลย
                     </li>
                   </ol>
                 ) : (
@@ -114,7 +114,7 @@ export function PWAInstallButton() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <a
                   href="/logo.png"
-                  download="mrt-cozy-date-logo.png"
+                  download="bkk-rail-cozy-date-logo.png"
                   className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FFF0ED] hover:bg-[#FFE3DD] text-[#B85D59] text-xs font-semibold transition-colors"
                 >
                   <Download className="w-4 h-4" />

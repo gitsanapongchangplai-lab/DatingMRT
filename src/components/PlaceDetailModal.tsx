@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
+  Camera,
+  Check,
+  Clapperboard,
+  ExternalLink,
   Heart,
   Lightbulb,
+  LogIn,
   MapPin,
   MessageCircleHeart,
   Navigation,
   NotebookPen,
+  RotateCcw,
+  Ticket,
+  Trash2,
   Utensils,
   X
 } from 'lucide-react';
@@ -13,31 +21,63 @@ import { EnrichedPlaceItem } from '../types/dateGuide';
 import {
   buildWalkingDirectionsUrl,
   createFallbackSvgDataUri,
-  getBadgeStyleClasses
+  getBadgeStyleClasses,
+  getShowtimeButtonLabel
 } from '../data/stationRegistry';
+import { useFirebase } from './FirebaseProvider';
+import { BLUEPRINT_LIMITS } from '../lib/firebase';
 
 interface PlaceDetailModalProps {
   place: EnrichedPlaceItem | null;
   isFavorite: boolean;
   savedNote: string;
+  hasCustomPhoto: boolean;
   onClose: () => void;
   onToggleFavorite: (placeId: string) => void;
   onUpdateNote: (placeId: string, note: string) => void;
+  onSignIn: () => void;
+  onSavePhotoUrl: (placeId: string, photoUrl: string) => Promise<void>;
+  onResetPhotoUrl: (placeId: string) => Promise<void>;
+  onDeleteCommunityPlace?: (placeId: string) => Promise<void>;
 }
 
 export function PlaceDetailModal({
   place,
   isFavorite,
   savedNote,
+  hasCustomPhoto,
   onClose,
   onToggleFavorite,
-  onUpdateNote
+  onUpdateNote,
+  onSignIn,
+  onSavePhotoUrl,
+  onResetPhotoUrl,
+  onDeleteCommunityPlace
 }: PlaceDetailModalProps) {
+  const { user, isAdmin, authBusy } = useFirebase();
   const [imgFailed, setImgFailed] = useState(false);
+  const [isEditingPhoto, setIsEditingPhoto] = useState(false);
+  const [photoInput, setPhotoInput] = useState('');
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletingPlace, setDeletingPlace] = useState(false);
 
   useEffect(() => {
     setImgFailed(false);
+  }, [place?.id, place?.photo]);
+
+  useEffect(() => {
+    setIsEditingPhoto(false);
+    setPhotoInput(place?.photo || '');
+    setPhotoError(null);
+    setConfirmDelete(false);
   }, [place?.id]);
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [photoInput]);
 
   useEffect(() => {
     if (!place) return;
@@ -60,6 +100,60 @@ export function PlaceDetailModal({
   const fallbackSrc = createFallbackSvgDataUri(place.name, place.kind);
   const photoSrc = imgFailed ? fallbackSrc : place.photo;
   const directionsUrl = buildWalkingDirectionsUrl(place);
+
+  const canResetPhoto = Boolean(
+    hasCustomPhoto && user && (place.photoUpdatedBy === user.uid || isAdmin)
+  );
+  const canDeletePlace = Boolean(
+    place.isCommunity &&
+      onDeleteCommunityPlace &&
+      user &&
+      (place.authorId === user.uid || isAdmin)
+  );
+  const hasValidPreview = BLUEPRINT_LIMITS.httpsUrlPattern.test(photoInput.trim());
+
+  const handleSavePhoto = async (e: FormEvent) => {
+    e.preventDefault();
+    setPhotoError(null);
+    const trimmed = photoInput.trim();
+    if (!BLUEPRINT_LIMITS.httpsUrlPattern.test(trimmed)) {
+      setPhotoError('กรุณาวาง URL รูปจริงที่ขึ้นต้นด้วย https://');
+      return;
+    }
+    setPhotoSaving(true);
+    try {
+      await onSavePhotoUrl(place.id, trimmed);
+      setIsEditingPhoto(false);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'ไม่สามารถบันทึกรูปได้ กรุณาลองใหม่');
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleResetPhoto = async () => {
+    setPhotoError(null);
+    setPhotoSaving(true);
+    try {
+      await onResetPhotoUrl(place.id);
+      setIsEditingPhoto(false);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'ไม่สามารถรีเซ็ตรูปได้');
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleDeletePlace = async () => {
+    if (!onDeleteCommunityPlace) return;
+    setDeletingPlace(true);
+    try {
+      await onDeleteCommunityPlace(place.id);
+      onClose();
+    } finally {
+      setDeletingPlace(false);
+    }
+  };
 
   return (
     <div
@@ -87,6 +181,20 @@ export function PlaceDetailModal({
             aria-hidden="true"
           />
 
+          {/* Change Real Photo URL Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              setPhotoInput(place.photo);
+              setPhotoError(null);
+              setIsEditingPhoto((prev) => !prev);
+            }}
+            className="absolute top-4 left-4 min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#3A2E2B] text-xs font-semibold shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
+          >
+            <Camera className="w-3.5 h-3.5 text-[#D97A76]" />
+            <span>{isEditingPhoto ? 'ปิดตัวเปลี่ยนรูป' : 'เปลี่ยนรูปจริง'}</span>
+          </button>
+
           <button
             type="button"
             onClick={onClose}
@@ -108,6 +216,108 @@ export function PlaceDetailModal({
 
         {/* Body */}
         <div className="p-5 sm:p-7 space-y-5">
+          {/* Inline Real Photo URL Editor Panel */}
+          {isEditingPhoto && (
+            <div className="p-4 rounded-2xl bg-white border border-[#F0D6CE] shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#B85D59] flex items-center gap-1.5">
+                  <Camera className="w-4 h-4" />
+                  <span>เปลี่ยนรูปถ่ายจริงของสถานที่นี้</span>
+                </h3>
+                {hasCustomPhoto && place.photoUpdatedByName && (
+                  <span className="text-[11px] text-[#786964]">
+                    อัปเดตล่าสุดโดย {place.photoUpdatedByName}
+                  </span>
+                )}
+              </div>
+
+              {!user ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <p className="text-xs text-[#786964]">
+                    เข้าสู่ระบบด้วย Google เพื่อวาง URL รูปถ่ายจริงและบันทึกลง Firebase ให้ทุกคนเห็น
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    disabled={authBusy}
+                    className="min-h-[40px] shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#3A2E2B] hover:bg-[#52423E] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>เข้าสู่ระบบ Google</span>
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSavePhoto} className="space-y-3">
+                  <input
+                    type="url"
+                    required
+                    maxLength={BLUEPRINT_LIMITS.photoUrlMaxLength}
+                    value={photoInput}
+                    onChange={(e) => setPhotoInput(e.target.value)}
+                    placeholder="วาง URL รูปถ่ายจริง https://... (.jpg, .png, .webp)"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#FDFBF7] border border-[#EFE7DD] text-xs sm:text-sm text-[#3A2E2B] placeholder-[#A4958F] focus:outline-none focus:bg-white focus:border-[#D97A76]"
+                  />
+
+                  {hasValidPreview && (
+                    <div className="rounded-xl overflow-hidden border border-[#EFE7DD] bg-[#F5EFE6] h-36">
+                      {previewFailed ? (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-[#B85D59] px-4 text-center">
+                          โหลดตัวอย่างภาพไม่สำเร็จ กรุณาตรวจสอบว่าเป็นลิงก์ไฟล์รูปภาพที่เปิดดูได้ทั่วไป
+                        </div>
+                      ) : (
+                        <img
+                          src={photoInput.trim()}
+                          alt="ตัวอย่างรูปใหม่"
+                          referrerPolicy="no-referrer"
+                          onError={() => setPreviewFailed(true)}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {photoError && (
+                    <p className="text-xs font-medium text-[#B85D59]">{photoError}</p>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      {canResetPhoto && (
+                        <button
+                          type="button"
+                          onClick={handleResetPhoto}
+                          disabled={photoSaving}
+                          className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DD] text-xs font-medium text-[#786964] hover:text-[#3A2E2B] hover:bg-[#FAF6F0] cursor-pointer disabled:opacity-50"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>รีเซ็ตเป็นรูปเริ่มต้น</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingPhoto(false)}
+                        className="min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium text-[#786964] hover:bg-[#F7F1E8] cursor-pointer"
+                      >
+                        ยกเลิก
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={photoSaving}
+                        className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#D97A76] hover:bg-[#C26460] text-white text-xs font-semibold shadow-2xs cursor-pointer disabled:opacity-60"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>{photoSaving ? 'กำลังบันทึก...' : 'บันทึกรูปนี้'}</span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
           {/* Title & Save Button */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div className="min-w-0">
@@ -121,7 +331,10 @@ export function PlaceDetailModal({
               <h2 id="detail-modal-title" className="text-xl sm:text-2xl font-bold text-[#3A2E2B] leading-snug">
                 {place.name}
               </h2>
-              <p className="text-xs sm:text-sm text-[#786964] mt-1">{place.address}</p>
+              <p className="text-xs sm:text-sm text-[#786964] mt-1">
+                {place.address}
+                {place.isCommunity && place.authorName ? ` · แนะนำโดย ${place.authorName}` : ''}
+              </p>
             </div>
 
             <button
@@ -155,11 +368,41 @@ export function PlaceDetailModal({
               <input
                 id="detail-couple-note"
                 type="text"
+                maxLength={BLUEPRINT_LIMITS.noteMaxLength}
                 value={savedNote}
                 onChange={(e) => onUpdateNote(place.id, e.target.value)}
                 placeholder="เช่น อยากชวนแฟนสั่งเมนูนี้ หรือแวะถ่ายรูปช่วง 5 โมงเย็น..."
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EFE1DC] text-xs sm:text-sm text-[#3A2E2B] placeholder-[#A4958F] focus:outline-none focus:border-[#D97A76] focus:ring-2 focus:ring-[#D97A76]/15"
               />
+            </div>
+          )}
+
+          {/* Major Cineplex Formats & Exit Guide Section */}
+          {(place.exitBadge || (place.cinemaFormats && place.cinemaFormats.length > 0)) && (
+            <div className="p-4 rounded-2xl bg-[#FFFBF2] border border-[#F1E0B8] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-[#9A6211] flex items-center gap-1.5">
+                  <Clapperboard className="w-4 h-4" />
+                  <span>ระบบโรงภาพยนตร์พิเศษ & ทางเชื่อมสถานี</span>
+                </h3>
+                {place.exitBadge && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E5D3A8] text-[11px] font-semibold text-[#2D4F7C]">
+                    {place.exitBadge}
+                  </span>
+                )}
+              </div>
+              {place.cinemaFormats && place.cinemaFormats.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {place.cinemaFormats.map((format) => (
+                    <span
+                      key={format}
+                      className="px-2.5 py-1 rounded-lg bg-white border border-[#ECD6A2] text-xs font-semibold text-[#8C5B12]"
+                    >
+                      {format}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -234,26 +477,75 @@ export function PlaceDetailModal({
             ))}
           </div>
 
-          {/* Primary Google Maps Action Buttons */}
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <a
-              href={place.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#D97A76] hover:bg-[#C26460] text-white text-sm font-semibold shadow-sm transition-colors"
-            >
-              <MapPin className="w-4 h-4" />
-              <span>เปิดหน้าร้านใน Google Maps</span>
-            </a>
-            <a
-              href={directionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#3A2E2B] hover:bg-[#52423E] text-white text-sm font-medium transition-colors"
-            >
-              <Navigation className="w-4 h-4" />
-              <span>นำทางเดินจาก {place.stationName}</span>
-            </a>
+          {/* Primary Action Buttons */}
+          <div className="pt-2 flex flex-col gap-2.5">
+            {place.showtimeUrl && (
+              <a
+                href={place.showtimeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#D9A043] hover:bg-[#BF8932] text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <Ticket className="w-4 h-4" />
+                <span>{getShowtimeButtonLabel(place.showtimeUrl, true)}</span>
+                <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+              </a>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <a
+                href={place.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#D97A76] hover:bg-[#C26460] text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>เปิดใน Google Maps</span>
+              </a>
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#3A2E2B] hover:bg-[#52423E] text-white text-sm font-medium transition-colors"
+              >
+                <Navigation className="w-4 h-4" />
+                <span>นำทางเดินจาก {place.stationName}</span>
+              </a>
+            </div>
+
+            {canDeletePlace && (
+              <div className="pt-2 border-t border-[#EFE7DD] flex items-center justify-end gap-2">
+                {confirmDelete ? (
+                  <>
+                    <span className="text-xs text-[#786964]">ยืนยันลบสถานที่นี้ออกจากฐานข้อมูล?</span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="min-h-[36px] px-3 py-1 rounded-full text-xs text-[#786964] hover:bg-[#F7F1E8] cursor-pointer"
+                    >
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeletePlace}
+                      disabled={deletingPlace}
+                      className="min-h-[36px] px-3.5 py-1 rounded-full bg-[#C26460] text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
+                    >
+                      {deletingPlace ? 'กำลังลบ...' : 'ยืนยันลบ'}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="inline-flex items-center gap-1.5 text-xs text-[#8C7D77] hover:text-[#C26460] cursor-pointer py-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>ลบสถานที่ที่คุณเพิ่ม</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

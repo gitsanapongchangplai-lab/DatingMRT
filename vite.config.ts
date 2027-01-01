@@ -21,10 +21,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'MRT Cozy Date Guide',
-          short_name: 'MRT Date',
+          name: 'BKK Rail Cozy Date',
+          short_name: 'BKK Rail',
           description:
-            'คู่มือวางแผนเดท หาคาเฟ่น่านั่ง และจุดเดินเล่นรอบสถานีรถไฟฟ้า MRT สายสีน้ำเงินในกรุงเทพฯ',
+            'คู่มือวางแผนเดท หาคาเฟ่น่านั่ง และจุดเดินเล่นรอบสถานีรถไฟฟ้ากรุงเทพฯ ทุกสาย พร้อมผังรถไฟฟ้าแบบโต้ตอบ',
           theme_color: '#D97A76',
           background_color: '#FDFBF7',
           display: 'standalone',
@@ -52,6 +52,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           runtimeCaching: [
             {

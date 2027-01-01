@@ -22,6 +22,8 @@ interface DatePlanModalProps {
   isOpen: boolean;
   entries: SavedDatePlanItem[];
   placeLookup: Map<string, EnrichedPlaceItem>;
+  isCloudSynced: boolean;
+  onSignIn: () => void;
   onClose: () => void;
   onUpdateSlot: (placeId: string, slot: DateTimeSlot) => void;
   onMoveItem: (placeId: string, direction: 'up' | 'down') => void;
@@ -34,6 +36,11 @@ interface DatePlanModalProps {
 
 function PlannerThumbnail({ place }: { place: EnrichedPlaceItem }) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [place.photo]);
+
   const src = failed ? createFallbackSvgDataUri(place.name, place.kind) : place.photo;
 
   return (
@@ -51,6 +58,8 @@ export function DatePlanModal({
   isOpen,
   entries,
   placeLookup,
+  isCloudSynced,
+  onSignIn,
   onClose,
   onUpdateSlot,
   onMoveItem,
@@ -108,7 +117,7 @@ export function DatePlanModal({
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/logo.png"
-              alt="MRT Cozy Date Logo"
+              alt="BKK Rail Cozy Date Logo"
               className="w-9 h-9 rounded-xl shadow-xs shrink-0 object-cover"
             />
             <div className="min-w-0">
@@ -116,7 +125,20 @@ export function DatePlanModal({
                 สมุดแพลนเดทที่อยากชวนแฟนไป
               </h2>
               <p className="text-xs text-[#786964] truncate">
-                จัดช่วงเวลา เช้า-บ่าย-เย็น จดโน้ตคู่รัก และคำนวณงบประมาณรวมข้ามสถานีได้ทันที
+                {isCloudSynced ? (
+                  'ซิงก์ข้ามอุปกรณ์อัตโนมัติผ่านบัญชี Google ของคุณ'
+                ) : (
+                  <>
+                    บันทึกไว้ในเครื่องนี้ ·{' '}
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      className="text-[#D97A76] hover:underline font-semibold cursor-pointer"
+                    >
+                      เข้าสู่ระบบ Google เพื่อซิงก์ข้ามเครื่อง
+                    </button>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -137,7 +159,7 @@ export function DatePlanModal({
             <div className="py-12 text-center">
               <img
                 src="/logo.png"
-                alt="MRT Cozy Date Logo"
+                alt="BKK Rail Cozy Date Logo"
                 className="w-14 h-14 mx-auto rounded-2xl shadow-xs mb-3 object-cover"
               />
               <p className="text-sm font-semibold text-[#3A2E2B]">ยังไม่ได้กดหัวใจร้านไหนเลย</p>

@@ -1,28 +1,42 @@
-import { useState } from 'react';
-import { Clock, ExternalLink, Footprints, Heart, Lightbulb, MapPin, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Clapperboard,
+  Clock,
+  ExternalLink,
+  Footprints,
+  Heart,
+  Lightbulb,
+  MapPin,
+  Sparkles,
+  Ticket
+} from 'lucide-react';
 import { EnrichedPlaceItem } from '../types/dateGuide';
-import { createFallbackSvgDataUri, getBadgeStyleClasses } from '../data/stationRegistry';
+import {
+  createFallbackSvgDataUri,
+  getBadgeStyleClasses,
+  getShowtimeButtonLabel
+} from '../data/stationRegistry';
 
 interface PlaceCardProps {
   place: EnrichedPlaceItem;
-  isSelected: boolean;
   isFavorite: boolean;
   savedNote?: string;
   onToggleFavorite: (placeId: string) => void;
   onOpenDetail: (placeId: string) => void;
-  onFocusOnMap: (placeId: string) => void;
 }
 
 export function PlaceCard({
   place,
-  isSelected,
   isFavorite,
   savedNote,
   onToggleFavorite,
-  onOpenDetail,
-  onFocusOnMap
+  onOpenDetail
 }: PlaceCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [place.photo]);
 
   const fallbackSrc = createFallbackSvgDataUri(place.name, place.kind);
   const photoSrc = imgFailed ? fallbackSrc : place.photo;
@@ -31,16 +45,10 @@ export function PlaceCard({
     .map((m) => m.name)
     .join(' · ');
 
-  const selectedClass = isSelected
-    ? place.kind === 'stroll'
-      ? 'is-selected-stroll'
-      : 'is-selected'
-    : '';
-
   return (
     <article
       data-place-card={place.id}
-      className={`cozy-card ${selectedClass} flex flex-col overflow-hidden`}
+      className="cozy-card flex flex-col overflow-hidden"
     >
       {/* Photo Header */}
       <div
@@ -70,17 +78,8 @@ export function PlaceCard({
           aria-hidden="true"
         />
 
-        {/* Pin Number & Walking Time */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <span
-            className={`w-7 h-7 rounded-full bg-white/95 text-xs font-bold flex items-center justify-center shadow-sm border tabular-nums ${
-              place.kind === 'stroll'
-                ? 'text-[#B4781F] border-[#F1DCB0]'
-                : 'text-[#3A2E2B] border-[#EFE7DD]'
-            }`}
-          >
-            {place.pinNumber}
-          </span>
+        {/* Walking Time from Station */}
+        <div className="absolute top-3 left-3 flex items-center">
           <span className="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#3A2E2B] text-[11px] font-semibold shadow-sm inline-flex items-center gap-1 tabular-nums">
             <Footprints className="w-3 h-3 text-[#5E8063]" />
             <span>เดิน {place.walkMins} นาที</span>
@@ -134,10 +133,40 @@ export function PlaceCard({
         >
           {place.name}
         </h3>
-        <p className="text-xs text-[#786964] mt-0.5">{place.thaiSubtitle}</p>
+        <p className="text-xs text-[#786964] mt-0.5">
+          {place.thaiSubtitle}
+          {place.isCommunity && place.authorName ? ` · เพิ่มโดย ${place.authorName}` : ''}
+        </p>
 
         {/* Short Cozy Review */}
         <p className="mt-3 text-xs sm:text-sm text-[#4F423E] leading-relaxed">{place.shortReview}</p>
+
+        {/* Major Cineplex Exit & Special Cinema Formats (IMAX, 4DX, VIP) */}
+        {(place.exitBadge || (place.cinemaFormats && place.cinemaFormats.length > 0)) && (
+          <div className="mt-3 p-3 rounded-2xl bg-[#FFFBF2] border border-[#F1E0B8] space-y-2">
+            {place.exitBadge && (
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2D4F7C]">
+                <Footprints className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {place.stationName} · {place.exitBadge} (~{place.walkMins} นาที)
+                </span>
+              </div>
+            )}
+            {place.cinemaFormats && place.cinemaFormats.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Clapperboard className="w-3.5 h-3.5 text-[#B4781F] shrink-0" />
+                {place.cinemaFormats.map((format) => (
+                  <span
+                    key={format}
+                    className="px-2 py-0.5 rounded-md bg-white border border-[#ECD6A2] text-[10px] font-semibold text-[#8C5B12]"
+                  >
+                    {format}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Saved Couple Note Preview if present */}
         {savedNote && savedNote.trim() && (
@@ -178,33 +207,40 @@ export function PlaceCard({
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-auto pt-4 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onFocusOnMap(place.id)}
-            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE6DA] text-[#3A2E2B] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
-          >
-            <MapPin className="w-3.5 h-3.5 text-[#D97A76]" />
-            <span>ดูบนแผนที่</span>
-          </button>
+        <div className="mt-auto pt-4 flex flex-col gap-2">
+          {place.showtimeUrl && (
+            <a
+              href={place.showtimeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[42px] w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D9A043] hover:bg-[#BF8932] text-white text-xs font-semibold shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A043]"
+            >
+              <Ticket className="w-3.5 h-3.5 shrink-0" />
+              <span>{getShowtimeButtonLabel(place.showtimeUrl)}</span>
+              <ExternalLink className="w-3 h-3 shrink-0 opacity-85" />
+            </a>
+          )}
 
-          <button
-            type="button"
-            onClick={() => onOpenDetail(place.id)}
-            className="min-h-[42px] flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFF0ED] hover:bg-[#FFE3DD] text-[#B85D59] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
-          >
-            <span>{place.kind === 'stroll' ? 'รีวิว & Cozy Tip' : 'รีวิว & เมนูเต็ม'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenDetail(place.id)}
+              className="min-h-[42px] flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFF0ED] hover:bg-[#FFE3DD] text-[#B85D59] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
+            >
+              <span>{place.kind === 'stroll' ? 'รีวิว & Cozy Tip' : 'รีวิว & เมนูเต็ม'}</span>
+            </button>
 
-          <a
-            href={place.mapUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`เปิด ${place.name} ใน Google Maps`}
-            className="min-h-[42px] min-w-[42px] inline-flex items-center justify-center rounded-xl border border-[#EFE7DD] hover:border-[#D97A76] text-[#3A2E2B] hover:text-[#D97A76] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
-          >
-            <ExternalLink className="w-4 h-4" />
-          </a>
+            <a
+              href={place.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`เปิด ${place.name} ใน Google Maps`}
+              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F1E8] hover:bg-[#EFE6DA] text-[#3A2E2B] text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97A76]"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#D97A76] shrink-0" />
+              <span>Google Maps</span>
+            </a>
+          </div>
         </div>
       </div>
     </article>
