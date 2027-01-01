@@ -688,6 +688,14 @@ export function RailStationDirectory({
                         {group.spots.map((spot) => {
                           const isActive = activeStation === spot.code;
                           const stData = stationsByCode[spot.code];
+                          const cafeCount = stData?.cafes.length ?? 0;
+                          const strollCount = stData?.strolls.length ?? 0;
+                          const totalCount = cafeCount + strollCount;
+                          const localCount = stData
+                            ? [...stData.cafes, ...stData.strolls].filter((p) =>
+                                p.tags.includes('local')
+                              ).length
+                            : 0;
                           const formats = stData?.strolls[0]?.cinemaFormats || [];
 
                           return (
@@ -726,11 +734,11 @@ export function RailStationDirectory({
                                 {spot.branchName}
                               </div>
 
-                              {formats.length > 0 && (
-                                <div className="text-[11px] text-[#786964] truncate">
-                                  {formats.slice(0, 3).join(' · ')}
-                                </div>
-                              )}
+                              <div className="text-[11px] text-[#786964] truncate tabular-nums">
+                                {localCount > 0
+                                  ? `ร้าน Local ${localCount} · รวม ${totalCount} แห่ง`
+                                  : formats.slice(0, 3).join(' · ')}
+                              </div>
                             </button>
                           );
                         })}

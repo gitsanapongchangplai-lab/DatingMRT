@@ -1,4 +1,5 @@
 import { PlaceItem, StationData } from '../../types/dateGuide';
+import { STATION_LOCAL_SAMPLES } from './allStationsLocalSamples';
 
 function wikimediaPhoto(filename: string): string {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=1000`;
@@ -77,12 +78,21 @@ function buildMajorStationData(spec: MajorStationSpec): StationData {
     showtimeUrl: spec.showtimeUrl
   };
 
+  const localBucket = STATION_LOCAL_SAMPLES[spec.code];
+  const localCafes = localBucket?.cafes ?? [];
+  const localStrolls = localBucket?.strolls ?? [];
+  const hasLocalSamples = localCafes.length > 0 || localStrolls.length > 0;
+
   return {
     code: spec.code,
     nameTh: spec.nameTh,
     shortTitle: spec.shortTitle,
-    headerSubtitle: `${spec.lineNameTh} · โรงหนัง Major ติดสถานี`,
-    heroDescription: `จุดนัดเดทดูหนังในเครือ Major Cineplex ติด${spec.shortTitle} (${spec.exitBadge}) เดินเข้าห้างสบายๆ เพียง ~${spec.walkMins} นาที พร้อมเช็กระบบโรงพิเศษและรอบฉายได้ทันที`,
+    headerSubtitle: hasLocalSamples
+      ? `${spec.lineNameTh} · ร้าน Local & โรงหนัง Major`
+      : `${spec.lineNameTh} · โรงหนัง Major ติดสถานี`,
+    heroDescription: hasLocalSamples
+      ? `รวม ${localCafes.length} คาเฟ่ Local ในย่าน, ${localStrolls.length} ร้านอร่อยและจุดเดินเล่นชุมชน พร้อมโรงหนัง ${spec.cinemaName} ติด${spec.shortTitle} (${spec.exitBadge}) กดกรองร้าน Local และกดหัวใจจัดแพลนเดทได้เลย`
+      : `จุดนัดเดทดูหนังในเครือ Major Cineplex ติด${spec.shortTitle} (${spec.exitBadge}) เดินเข้าห้างสบายๆ เพียง ~${spec.walkMins} นาที พร้อมเช็กระบบโรงพิเศษและรอบฉายได้ทันที`,
     lineId: spec.lineId,
     lineNameTh: spec.lineNameTh,
     lineColor: spec.lineColor,
@@ -95,8 +105,8 @@ function buildMajorStationData(spec: MajorStationSpec): StationData {
       lng: spec.stationLng,
       mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spec.stationMapQuery)}`
     },
-    cafes: [],
-    strolls: [cinemaPlace]
+    cafes: localCafes,
+    strolls: [cinemaPlace, ...localStrolls]
   };
 }
 
